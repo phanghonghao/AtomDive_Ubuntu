@@ -1,9 +1,9 @@
 # Desktop and Live
 
-Start the [Realtime server](realtime.md#start-the-server) and use the matching
-[macOS ZIP](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1).
-The app requires Apple silicon and macOS 26 or later. It is ad hoc signed, not notarized.
-Verify the checksum before opening. A source build is also possible (see below).
+Start the [Realtime server](realtime.md#start-the-server). On Apple silicon, the
+[source build](#build-the-app) targets macOS 14 or later. The published
+[v0.8.0-rt.1 ZIP](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1)
+still requires macOS 26+. It is ad hoc signed, not notarized. Verify its checksum before opening.
 
 ## Client
 
@@ -19,8 +19,9 @@ The [standalone adapter](../client/bridge/README.md) is optional, not a prerequi
   The waveform opens **Live** with microphone and display confirmation. Pause stops capture;
   resume requires confirmation. Muting stops the microphone but does not stop screen sharing.
 - Screen Recording is for selected displays. Accessibility is for inspection and input.
-  Microphone and Speech Recognition are for on-device dictation. Live supports installed
-  Mandarin or US English recognition; the optional standalone SenseVoice adapter is for
+  Microphone and Speech Recognition are for on-device dictation. Live requires Apple Speech
+  to support on-device recognition for the selected language (Mandarin or US English).
+  It does not fall back to cloud recognition. The optional standalone SenseVoice adapter is for
   one-shot dictation only. Contacts lookup is optional and local.
 - Treat the server as trusted. It sees screen pixels, task text, Live transcripts and tool results.
   Secure AX fields are masked, but the pixels themselves can contain sensitive information.
@@ -107,7 +108,8 @@ Contacts, OS input or approval UI. No email is sent.
 
 ## Build the app
 
-From the checkout on macOS with the Swift toolchain and macOS 26+ SDK:
+Build on Apple silicon with the Swift toolchain and macOS 26+ SDK. The SDK is needed
+to compile the Liquid Glass APIs, not to run the app on macOS 14 or 15.
 
 ```sh
 uv sync --frozen --python 3.12
@@ -115,8 +117,10 @@ uv pip install --python .venv/bin/python -r serve/realtime/requirements.txt pyin
 bash client/build.sh
 ```
 
-Open the printed `.app` path. No other desktop app or artwork is required. The clear glass
-uses the system material with two bundled Metal passes; the cursor and mark are drawn locally
+Open the printed `.app` path. No other desktop app or artwork is required. On macOS 26+
+the client uses native Liquid Glass. On macOS 14 and 15 the input bar and panels use
+SwiftUI's ultra-thin material and ink backdrops use `NSVisualEffectView`. Both paths
+keep the two bundled Metal passes; the cursor and mark are drawn locally
 and microphone sounds are synthesized at build time. The `--verify` app argument runs the
 synthetic demo against the configured server and exits.
 

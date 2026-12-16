@@ -21,7 +21,8 @@ iconutil -c icns "$icons" -o "$resources/AppIcon.icns"
     --log-level WARN --paths . --specpath "$out" --distpath "$resources" \
     --workpath "$out/work" --collect-submodules av client/bridge/entry.py
 .venv/bin/python client/bridge/licenses.py "$resources"
-xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-macosx26.0" \
+minimum=$(plutil -extract LSMinimumSystemVersion raw -o - "$app/Contents/Info.plist")
+xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-macosx${minimum}" \
     -parse-as-library -O client/Sources/*.swift -o "$app/Contents/MacOS/BasaltRealtime"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

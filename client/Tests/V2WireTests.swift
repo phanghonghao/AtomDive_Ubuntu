@@ -1,7 +1,7 @@
 import Foundation
 
 // Wire-level v2 coverage without a live peer.
-// xcrun swiftc -swift-version 5 -target arm64-apple-macosx26.0 -parse-as-library \
+// xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -parse-as-library \
 //   client/Sources/{Action,Pairing,Realtime}.swift client/Tests/V2WireTests.swift -o /tmp/v2wiretests
 @main
 struct V2WireTests {

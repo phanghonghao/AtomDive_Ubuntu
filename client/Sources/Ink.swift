@@ -431,8 +431,27 @@ private final class InkVectorItem {
 }
 
 @MainActor
+final class InkMaterialPlatter: NSVisualEffectView {
+    convenience init(frame: CGRect, tint: NSColor?) {
+        self.init(frame: frame)
+        material = .popover
+        blendingMode = .behindWindow
+        state = .active
+        wantsLayer = true
+        layer?.masksToBounds = true
+        if let tint {
+            let overlay = NSView(frame: bounds)
+            overlay.autoresizingMask = [.width, .height]
+            overlay.wantsLayer = true
+            overlay.layer?.backgroundColor = tint.cgColor
+            addSubview(overlay)
+        }
+    }
+}
+
+@MainActor
 private final class InkPlatterItem {
-    let view: NSGlassEffectView
+    let view: NSView
     let rect: CGRect
     let radius: CGFloat
     let timing: InkAnimationTiming
@@ -441,14 +460,32 @@ private final class InkPlatterItem {
     var progress: Double = 0
     var isFinished = false
 
-    init(view: NSGlassEffectView, rect: CGRect, radius: CGFloat,
+    init(rect: CGRect, radius: CGFloat, tint: NSColor?,
          timing: InkAnimationTiming, playbackID: UInt64, anchor: InkAnchorTracker?) {
-        self.view = view
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView(frame: rect)
+            glass.tintColor = tint
+            view = glass
+        } else {
+            view = InkMaterialPlatter(frame: rect, tint: tint)
+        }
         self.rect = rect
         self.radius = radius
         self.timing = timing
         self.playbackID = playbackID
         self.anchor = anchor
+        view.alphaValue = 0
+        updateRadius(scale: 1)
+    }
+
+    func updateRadius(scale: CGFloat) {
+        let limit = min(view.frame.width, view.frame.height) / 2
+        let value = max(0, min(radius * scale, limit))
+        if #available(macOS 26.0, *), let glass = view as? NSGlassEffectView {
+            glass.cornerRadius = value
+        } else {
+            view.layer?.cornerRadius = value
+        }
     }
 }
 
@@ -545,13 +582,10 @@ final class InkCanvas: NSView {
                                         duration: InkMotion.duration(for: drawing))
         let tracker = anchor.map { tracker(for: $0) }
         if case let .platter(rect) = drawing.shape {
-            let glass = NSGlassEffectView(frame: rect)
-            glass.cornerRadius = min(drawing.radius, min(rect.width, rect.height) / 2)
-            glass.tintColor = drawing.fill
-            glass.alphaValue = 0
-            addSubview(glass)
-            platterItems.append(InkPlatterItem(view: glass, rect: rect, radius: drawing.radius,
-                                               timing: timing, playbackID: playbackID, anchor: tracker))
+            let item = InkPlatterItem(rect: rect, radius: drawing.radius, tint: drawing.fill,
+                                       timing: timing, playbackID: playbackID, anchor: tracker)
+            addSubview(item.view)
+            platterItems.append(item)
             if tracker != nil { ensureAnchorTimer() }
             ensureAnimationTimer()
             return
@@ -694,8 +728,7 @@ final class InkCanvas: NSView {
         let frame = item.rect.applying(transform)
         let scale = min(hypot(transform.a, transform.b), hypot(transform.c, transform.d))
         item.view.frame = frame
-        let limit = min(frame.width, frame.height) / 2
-        item.view.cornerRadius = max(0, min(item.radius * scale, limit))
+        item.updateRadius(scale: scale)
     }
 
     /// Invalidate timers and drop state; called by `Ink.clear()` before closing

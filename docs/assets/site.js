@@ -5,6 +5,7 @@ const feedback = document.getElementById("feedback");
 const prev = document.getElementById("prev");
 const next = document.getElementById("next");
 const langBtn = document.getElementById("lang-toggle");
+const themeBtn = document.getElementById("theme-toggle");
 const movie = document.getElementById("live-video");
 const playMovie = document.getElementById("live-play");
 const sound = document.getElementById("live-sound");
@@ -34,7 +35,8 @@ const en = {
   moment_pause: "1st pause",
   moment_friday: "Friday",
   moment_monday: "→ Monday",
-  cmp_title: "When the target moves, where does the click land?",
+  cmp_title: "Matched Qwen4 Benchmarks",
+  series: "Comparison",
   cmp_intro: "One model, the same timed tasks. The clock runs from the text goal to the last correct click in a test window. These planner runs exclude speech, human approval and OS input.",
   finding: "At 8 Hz, AtomDive finished 44/60 timed tasks. Replanning raised Freefall from 3/60 to 14/60. On static tasks AtomDive finished 95/96 and Freefall 89/96, with Freefall faster on 73 of 88 shared successes.",
   task: "Task",
@@ -51,9 +53,11 @@ const en = {
   paired: "Paired P50",
   stale: "Stale clicks",
   cmp_note: "Freefall keeps its own watcher and waits. When the watcher asks, the experimental policy returns 1.0 instead of Local’s 0.1 (threshold 0.6). Neither is the full voice product. Standard capture is 4 Hz; the 1 Hz Qwen Live cap belongs to a separate voice path.",
-  native_title: "Why are there no native DSH or Codex CUA scores?",
-  native_access: "The native tools for DSH (DeepSeek Harness) and Codex both started. Each requested permission to access the AtomDiveBench test app. Neither was granted access for this run, so timing never started. Missing runs do not count as failures.",
-  native_scope: "These trials compare how AtomDive and Freefall plan the next action. A shared Qwen4 planner driving different native screenshot and click tools would measure the tool paths separately. The serial loop below is an illustration, not a measurement of DSH or Codex.",
+  native_intro: "The same Qwen4 planner uses DSH or Codex to capture the screen and click. Timing runs from the text goal to the last correct mouse-up in the test window, including OS input but excluding setup, authorization and speech. Results show successful trials / total trials.",
+  native_static: "Static targets and page changes",
+  native_dynamic: "Flashes, moving targets and relays",
+  native_desktop: "File previews that move or unlock",
+  native_scope: "Both tools capture on demand, one step at a time. Capture latency includes the tool response. These are not the products’ own planners or fixed-rate trials. Compare within this pair, not across the two experiments.",
   next_fail: "Next failure",
   method: "Methods & reproduction",
   pillars_kicker: "How it works",
@@ -64,15 +68,16 @@ const en = {
   p2_desc: "Apple Speech transcribes locally. Your server sees transcripts, shared pixels and tool results, which can contain sensitive data. Muting does not stop screen sharing.",
   p3_title: "Take back control",
   p3_desc: "Clicks, drags, scrolling and keystrokes cancel pending work. Moving the pointer alone does not. Press Esc twice within a second to pause. Completed actions cannot be undone automatically.",
-  engine_title: "The button moves while the model is thinking",
-  engine_intro: "AtomDive reschedules work in the Basalt server. Capture, vision encoding and decisions run independently in one session, with the same model weights and CUDA kernels.",
+  engine_title: "Async Real-Time Loop",
+  engine_intro: "AtomDive changes how the Basalt server schedules work. Capture, vision encoding and inference run independently in one session, so a new frame can interrupt decoding. Model weights and CUDA kernels stay the same.",
   serial_title: "Serial screenshot CUA",
   serial_note: "Illustration · The next capture waits for the click",
   serial_shot: "Capture",
   serial_plan: "Plan",
   serial_click: "Click",
   serial_next: "Recapture",
-  run_note: "Synthetic target · Frames 8–14 · Not to scale",
+  run_title: "The button moves while the model is thinking",
+  run_note: "AtomDive Realtime · Synthetic target · Frames 8–14 · Not to scale",
   lane_video: "Frame stream",
   frame_shift: "1,110 ms · F11 accepted",
   lane_vision: "Vision encoder",
@@ -87,28 +92,23 @@ const en = {
   kv_cached: "1,227 reused from KV cache",
   kv_fresh: "249 new",
   run_explain: "Just after the first output from frame 8, frame 11 showed the new position. The server stopped the old decode and issued a click for the new target. Basalt reused the cached prefix shared by both inputs.",
-  ev_caption: "8 fps synthetic-target run · demo.py · Qwen4-35B-A3B",
-  ev_kicker: "Engine trace",
-  ev_title: "Four frames inside one decision loop",
-  ev_lead: "Earlier in the same run, the target moved after a click had been issued. The server revoked the action by ID and ignored its late acknowledgement. It cannot undo an input that already took effect.",
-  ev1_t: "01 · Revoke a stale action",
-  ev1_d: "After frame 1, the target moves. The server emits action.cancelled and ignores the late acknowledgement.",
-  ev2_t: "02 · Reuse the KV prefix",
-  ev2_d: "Frame 5 reuses 624 tokens. By frame 11, 1,227 of 1,476 prompt tokens come from cache.",
-  ev3_t: "03 · Interrupt decoding",
-  ev3_d: "The target moves after the first delta on frame 8. The engine cancels that decode without issuing a click.",
-  ev4_t: "04 · Check the landing point",
-  ev4_d: "On frame 11, (767, 250) maps to pixel (392, 80), exactly on target. The circles in this trace were added after inference.",
-  live_kicker: "Mac client · Live bar illustration",
-  live_title: "Open a draft, then ask which professor",
-  live_note: "Live asks before each input by default. Source builds offer fewer prompts for selected navigation and edits in this session. Sending and deleting still need approval. Pausing resets the choice.",
-  live_back: "Watch the Live email recording ↑",
+  ev_caption: "Qwen4-35B-A3B · 8 fps synthetic target · Circles added after inference",
+  ev_title: "Four frames from the same run",
+  ev1_t: "F1 · Revoke a pending click",
+  ev1_d: "The target moves after the server issues a click. The server sends action.cancelled for that action ID and ignores the late acknowledgement.",
+  ev2_t: "F5 · Reuse the KV prefix",
+  ev2_d: "The next request reuses 624 input tokens. The replacement click hits the new position.",
+  ev3_t: "F8 · Interrupt decoding",
+  ev3_d: "The target moves again just after the first output. This time the server stops decoding before issuing a click.",
+  ev4_t: "F11 · Verify the click",
+  ev4_d: "The command coordinates (767, 250) map to pixel (392, 80), the center of the target.",
+  live_kicker: "Mac client · Live input and approvals",
+  live_title: "Act mid-sentence, confirm what matters",
+  live_example: "Say “Draft an email to my professor” and AtomDive opens a blank draft without guessing the recipient. You choose the address and confirm before sending.",
+  live_note: "Live asks before each input by default. Source builds can skip prompts for some navigation and edits until you pause. Sending and deleting always require approval.",
   s1_t: "Open Mail",
-  s1_d: "An explicit launch request can open Mail before you finish speaking.",
-  s2_t: "Email my professor",
-  s2_d: "A blank draft opens. The agent asks which professor you mean.",
-  s3_t: "Prof. Li, next week's office hours",
-  s3_d: "Contact search stays local. You choose the address and confirm before sending.",
+  s2_t: "Draft an email to my professor",
+  s3_t: "Prof. Lee, next week’s office hours",
   practice_kicker: "Mac client recording · 6.3 seconds",
   practice_title: "Try the red button first",
   practice_body: "Pick Red Button Demo in the menu bar. Targets and clicks are simulated, inference runs on your GPU. No Screen Recording, microphone or Accessibility permissions required. The four-frame trace above is a separate run.",
@@ -116,7 +116,8 @@ const en = {
   dl_notes: "Release notes",
   dl_notice: "Both downloads are v0.8.0-rt.1. Verify the SHA256 checksums. The Mac build is ad hoc signed and not notarized. LAN pairing and fewer Live prompts require current source builds.",
   dl_mac_t: "macOS client",
-  dl_mac_d: "Apple silicon · macOS 26+ · Ad hoc signed",
+  dl_mac_d: "Apple silicon · ZIP requires macOS 26+",
+  dl_mac_source: "Build for macOS 14 or 15",
   dl_zip: "Download ZIP",
   dl_srv_t: "Linux server",
   dl_srv_d: "x64 · NVIDIA Blackwell · CUDA 13 · Vision model not included",
@@ -138,14 +139,34 @@ const en = {
   faq_title: "Limits & FAQ",
   q1: "Why can fast-moving screens slow the agent down?",
   a1: "Sampling more often can catch changes earlier, but each change can interrupt a decode. Capture, inference and input run on different clocks. A brief signal can be captured and still disappear before the click.",
-  q2: "Why Blackwell and macOS 26?",
-  a2: "The server uses Basalt's Blackwell inference kernels. The Mac client uses native Liquid Glass and on-device Apple Speech.",
+  q2: "Does Live transcription require macOS 26?",
+  a2: "No. Live needs on-device Apple Speech support for your language and never falls back to cloud transcription. On Apple silicon, source builds target macOS 14 and later. They use system blur on macOS 14 and 15 and native Liquid Glass on macOS 26 and later. The published v0.8.0-rt.1 ZIP still requires macOS 26+.",
+  q_gpu: "Why does the server need NVIDIA Blackwell?",
+  a_gpu: "The server runs the vision model using Basalt’s Blackwell inference kernels. The Mac captures the screen, transcribes speech and carries out actions without an NVIDIA GPU.",
   q3: "How does AtomDive relate to Basalt?",
   a3: "AtomDive extends Basalt v0.8.0 with a real-time video and action protocol, shared control and a native Swift and Metal client. The project is MIT licensed."
 };
 
 let current = 0;
 let lang;
+
+function label(element, title) {
+  element.title = title;
+  element.setAttribute("aria-label", title);
+}
+
+function applyTheme(nextTheme, persist = false) {
+  const dark = nextTheme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (themeBtn) {
+    themeBtn.textContent = dark ? "☀" : "☾";
+    const cn = lang === "zh";
+    label(themeBtn, dark ? (cn ? "切换浅色" : "Switch to light mode") : (cn ? "切换深色" : "Switch to dark mode"));
+  }
+  if (persist) {
+    try { localStorage.setItem("atomdive-theme", dark ? "dark" : "light"); } catch {}
+  }
+}
 
 function applyLang(nextLang) {
   lang = nextLang;
@@ -155,22 +176,27 @@ function applyLang(nextLang) {
   langBtn.textContent = cn ? "EN" : "中文";
   langBtn.setAttribute("aria-label", cn ? "Switch to English" : "切换至中文");
   document.querySelector("nav").setAttribute("aria-label", cn ? "主导航" : "Navigation");
+  const traceImg = document.querySelector(".trace-frame img");
+  if (traceImg) {
+    traceImg.alt = cn
+      ? "AtomDive 四帧轨迹：动作撤销、KV 复用、解码打断与最终落点"
+      : "Four AtomDive frames: action cancellation, KV reuse, interrupted decoding and the final hit";
+  }
   document.querySelector(".steps").setAttribute("aria-label", cn ? "语音片段" : "Speech segments");
   prev.title = cn ? "上一步" : "Previous";
   prev.setAttribute("aria-label", prev.title);
-  localized.forEach(el => { el.innerHTML = (cn ? zh : en)[el.dataset.i18n]; });
+  localized.forEach(el => {
+    const val = (cn ? zh : en)[el.dataset.i18n];
+    if (val !== undefined) el.innerHTML = val;
+  });
   document.querySelectorAll(".command button").forEach(button => {
     button.title = cn ? "复制命令" : "Copy command";
     button.setAttribute("aria-label", button.title);
   });
   select(current);
   localizeMovie(cn);
-  window.benchmarkLanguage(lang);
-}
-
-function label(element, title) {
-  element.title = title;
-  element.setAttribute("aria-label", title);
+  applyTheme(document.documentElement.dataset.theme || "light");
+  if (typeof window.benchmarkLanguage === "function") window.benchmarkLanguage(lang);
 }
 
 function localizeMovie(cn) {
@@ -256,6 +282,16 @@ steps.forEach((button, i) => button.addEventListener("click", () => select(i)));
 prev.addEventListener("click", () => select(current - 1));
 next.addEventListener("click", () => select((current + 1) % steps.length));
 langBtn.addEventListener("click", () => applyLang(lang === "zh" ? "en" : "zh"));
+
+const savedTheme = (() => { try { return localStorage.getItem("atomdive-theme"); } catch { return null; } })();
+const mediaDark = matchMedia("(prefers-color-scheme: dark)");
+applyTheme(savedTheme || (mediaDark.matches ? "dark" : "light"));
+mediaDark.addEventListener?.("change", e => {
+  try { if (!localStorage.getItem("atomdive-theme")) applyTheme(e.matches ? "dark" : "light"); } catch {}
+});
+themeBtn?.addEventListener("click", () => {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
+});
 
 document.querySelectorAll(".command button").forEach(button => {
   const icon = button.querySelector("img");

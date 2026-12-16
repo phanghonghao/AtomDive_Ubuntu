@@ -10,9 +10,9 @@
   padding: 50px 0;
   font-variant-numeric: tabular-nums;
 }
-.engine small, .engine h3 span { color: var(--mint); }
+.engine small { color: var(--mint); }
 .engine h2, .engine-intro { text-wrap: balance; }
-.engine-intro { color: var(--dim); margin-top: 10px; }
+.engine-intro { color: var(--dim); margin-top: 10px; max-width: 920px; line-height: 1.7; }
 .engine-head, .kv-heading, .kv-key {
   display: flex;
   align-items: center;
@@ -22,7 +22,7 @@
 }
 .engine-head { margin: 32px 0 14px; }
 .engine-head > span, .engine-run figcaption { color: var(--dim); font-size: 14px; }
-.engine img { width: 22px; height: 22px; filter: invert(1); }
+.serial img, .track img { width: 22px; height: 22px; filter: invert(1); }
 .engine ol { list-style: none; padding-left: 0; }
 .serial {
   --gap: 42px;
@@ -142,8 +142,6 @@
 .track b { font-weight: 610; }
 .track time { font-size: 13px; white-space: nowrap; }
 .engine-run figcaption { border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 20px; }
-.kv-heading a:hover { color: white; }
-.kv-heading img { opacity: .8; }
 .kv-bar {
   margin-block: 12px 7px;
   display: grid;
@@ -155,6 +153,19 @@
 .kv-key { font-weight: 560; font-size: 13px; color: var(--mint); }
 .kv-key span:last-child { color: var(--blue); }
 .engine-run figcaption p { margin-top: 14px; }
+
+.trace-head { border-top: 1px solid var(--rule); padding-top: 28px; margin-bottom: 20px; }
+.trace-head a { font-size: 14px; color: var(--mint); }
+.trace-head a:hover { color: white; }
+.trace-head img { filter: invert(1); opacity: .8; }
+.trace-frame img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.trace-frame figcaption { margin-top: 10px; font-size: 12.5px; color: var(--dim); text-align: center; }
+.trace-list { display: grid; gap: 20px; }
+.trace-list li { padding-left: 16px; border-left: 2px solid var(--blue); }
+.trace-list li:nth-child(odd) { border-color: var(--coral); }
+.trace-list li:last-child { border-color: var(--mint); }
+.trace-list strong { font-weight: 590; }
+.trace-list span { display: block; margin-top: 4px; font-size: 14px; color: var(--dim); line-height: 1.65; }
 
 @media (max-width: 940px) {
   .engine { --label: 120px; }
@@ -169,6 +180,8 @@
   .engine-intro { font-size: 15px; }
   .engine-head { margin: 24px 0 12px; align-items: baseline; }
   .engine-head > span { font-size: 13px; }
+  .trace-head { padding-top: 20px; }
+  .trace-list { gap: 16px; }
   .engine-run { margin-top: 24px; }
   .lane { display: block; font-size: 14px; }
   .lane strong { display: block; margin-bottom: 5px; }
@@ -185,7 +198,7 @@
   .serial { --gap: 17px; }
   .serial li { padding: 9px 2px; font-size: 12px; text-wrap: balance; }
   .serial li:not(:last-child)::after { background-size: 15px; }
-  .engine img { width: 17px; height: 17px; }
+  .serial img { width: 17px; height: 17px; }
   .track .cancelled, .track .hit { flex-direction: column; }
   .track .hit img, .cancelled::before { display: none; }
   .track .resumed { align-self: stretch; text-wrap: balance; }

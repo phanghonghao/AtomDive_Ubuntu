@@ -12,7 +12,8 @@ It uses on-device speech recognition, not an audio model. Live never enables bla
 
 1. **Linux x64, NVIDIA Blackwell:** unpack the `-rt.1` server and follow [Start the server](docs/realtime.md#start-the-server).
    The archive pairs the upstream Basalt v0.8.0 executables with this fork's Python service. Bring a vision model and CUDA 13.
-2. **Apple silicon, macOS 26+:** verify the ZIP against `SHA256SUMS`, unzip and open Basalt Realtime.
+2. **Apple silicon, macOS 14+:** [build the client from source](docs/realtime-desktop.md#build-the-app).
+   On macOS 26+ you can also verify the `-rt.1` ZIP against `SHA256SUMS`, unzip and open Basalt Realtime.
    The build is ad hoc signed, not notarized. [Connect over LAN/VPN or a local port](docs/realtime.md#connect-the-mac).
    Direct pairing and session-only Live approvals require the current source builds, not `-rt.1`.
 3. **Verify before sharing:** choose the red-button demo from the menu bar. It uses synthetic images only.

@@ -4,6 +4,17 @@ import SwiftUI
 private let ink = Color(red: 0.045, green: 0.095, blue: 0.15)
 private let accent = Color(red: 0.015, green: 0.32, blue: 0.64)
 
+private extension View {
+    @ViewBuilder
+    func glassSurface(in shape: some Shape, clear: Bool = false) -> some View {
+        if #available(macOS 26.0, *) {
+            glassEffect(clear ? .clear : .regular, in: shape)
+        } else {
+            background(.ultraThinMaterial, in: shape)
+        }
+    }
+}
+
 private struct SurfaceStyle: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var opaque
     func body(content: Content) -> some View {
@@ -11,7 +22,7 @@ private struct SurfaceStyle: ViewModifier {
             .foregroundStyle(ink)
             .background(.white.opacity(opaque ? 0.96 : 0.4))
             .clipShape(Capsule())
-            .glassEffect(.clear, in: .capsule)
+            .glassSurface(in: .capsule, clear: true)
             .overlay(Capsule().strokeBorder(
                 LinearGradient(colors: [.white.opacity(0.9), .white.opacity(0.18), .white.opacity(0.48)],
                                startPoint: .top, endPoint: .bottom), lineWidth: 0.7))
@@ -26,7 +37,7 @@ private struct ReadingGlass: ViewModifier {
         content
             .foregroundStyle(ink)
             .background(.white.opacity(0.56), in: shape)
-            .glassEffect(.regular, in: shape)
+            .glassSurface(in: shape)
             .environment(\.colorScheme, .light)
     }
 }

@@ -115,7 +115,7 @@ def reports():
 def suite_for(row):
     if row["task"] in DESKTOP:
         return "desktop"
-    return "dynamic" if row["hz"] else "static"
+    return "dynamic" if row["task"] in DYNAMIC else "static"
 
 
 def schedule(smoke, suite):
@@ -177,7 +177,9 @@ class Board:
         self.hz = hz
         self.limit = deadline(kind, times)
         title = f"Run {run:03d}     /     {LABELS[arm]}     /     Qwen4-35B-A3B" if run else "Warm-up"
-        if hz:
+        if hz is None:
+            title += f"     /     On demand     /     {kind.title()}"
+        elif hz:
             title += f"     /     {hz} Hz     /     {kind.title()}"
         ack = await self.request("reset", pages=pages, goals=goals, goal=goal, run=title,
                                  board=f"Signal board     /     {case + 1:02d}", mode=kind, schedule=times)
@@ -242,7 +244,7 @@ class Board:
 def outcome(row, hit):
     if hit["ok"]:
         return "success"
-    if row["hz"]:
+    if row["schedule"]:
         if hit["phase"] < 0:
             return "premature"
         if hit["hit"] in row["targets"][:hit["phase"]]:
@@ -516,11 +518,16 @@ def verify_trial(row):
         stamps = [v["ms"] for v in row[key]]
         check(stamps == sorted(stamps) and all(t >= 0 for t in stamps))
     for frame in row["frames"]:
+        if row["hz"] is None:
+            # Native tools report an interval, not the instant the OS took a screenshot.
+            check(frame["ms"] <= frame["returned_ms"])
+            continue
         step = sum(e["ms"] < frame["ms"] for e in events)
         check(frame["step"] == step + 1 and state(frame["ms"], step) == (frame["phase"], frame["visible"]))
     for item in row["requests"] + row["actions"]:
         check(1 <= item["frame"] <= len(row["frames"]))
-        check(row["frames"][item["frame"] - 1]["ms"] <= item["ms"] + 1)
+        frame = row["frames"][item["frame"] - 1]
+        check(frame.get("returned_ms", frame["ms"]) <= item["ms"] + 1)
     verdict = None
     for step, hit in enumerate(events):
         check(verdict is None and hit["step"] == step + 1)
@@ -540,7 +547,7 @@ def verify_trial(row):
         if finished:
             check(row["ms"] == hit["ms"])
             verdict = outcome(row, hit)
-    if row["ms"] > limit:
+    if row["ms"] > limit or (row["ms"] == limit and verdict is None):
         verdict = "timeout"
     if verdict:
         check(row["status"] == verdict)
@@ -579,17 +586,33 @@ def replay_index(row):
     # planner events stay in the downloadable, independently checked JSONL.
     result = {k: row[k] for k in ("run", "case", "repeat", "hz", "arm", "task", "status", "ms",
                                    "video_s", "result_s")}
-    result["samples"] = [[round(f["ms"]), f["visible"]] for f in row["frames"]]
-    result["requests"] = [[round(q["ms"]), q["frame"]] for q in row["requests"]]
-    result["signals"] = [[round(t["ms"]), t["visible"]] for t in row["transitions"] if t["ms"] <= row["ms"]]
-    result["clicks"] = [[round(e["ms"]), e["x"], e["y"], e["ok"]] for e in row["events"]]
-    if row["hz"]:
+    # A native tool return can be <1 ms before the next capture request.
+    def stamp(event):
+        return event["ms"] if row["hz"] is None else round(event["ms"])
+
+    result["samples"] = [[stamp(f), f.get("visible")] for f in row["frames"]]
+    result["requests"] = [[stamp(q), q["frame"]] for q in row["requests"]]
+    result["signals"] = [[stamp(t), t["visible"]] for t in row["transitions"] if t["ms"] <= row["ms"]]
+    result["clicks"] = [[stamp(e), e["x"], e["y"], e["ok"]] for e in row["events"]]
+    if row["hz"] is None:
+        result["returned"] = [f["returned_ms"] for f in row["frames"]]
+        result["tool_returns"] = [t["returned_ms"] for t in row["trace"]]
+        result["late"] = [q["returned_ms"] for q in row["requests"] if q["returned_ms"] >= row["deadline_ms"]]
+    elif row["hz"]:
         result["coverage"] = coverage(row)
     elif row["arm"] == "atomdive" and row["status"] == "success":
         result["ack_ms"] = ack_intervals(row)
-    result["proposals"] = [[round(a["ms"]), a["frame"],
-                            a["action"]["type"] if row["arm"] == "atomdive" else a["action"].split()[0]]
-                           for a in row["actions"]]
+    def command(action):
+        if isinstance(action, str):
+            return action.split()[0]
+        if row["hz"] is None:
+            if action["type"] == "wait":
+                return f"wait {action['ms']} ms"
+            if action["type"] == "click":
+                return f"click ({action['x']}, {action['y']}) / 1000"
+        return action["type"]
+
+    result["proposals"] = [[stamp(a), a["frame"], command(a["action"])] for a in row["actions"]]
     result["replan"] = [[round(t["ms"]), a["probability"]] for t in row["trace"]
                         for a in t.get("answers", []) if a["name"] == "needs_replan"]
     result["cancel"] = [round(t["ms"]) for t in row["trace"]

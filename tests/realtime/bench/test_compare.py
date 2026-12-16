@@ -1,5 +1,6 @@
 """Offline checks for the timed fixture and the playback index."""
 import asyncio
+import json
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -8,6 +9,8 @@ from unittest.mock import patch
 
 from compare import (ARMS, RATES, TIMED_ARMS, change_decider, check_duration, coverage,
                      deadline, replay_index, schedule, verify_trial)
+import native_compare as native
+from native_cua import NativeCUA
 
 
 def example(kind, times, targets, clicks):
@@ -132,6 +135,81 @@ class TimingTests(unittest.TestCase):
         r["frames"].extend([dict(visible=-1), dict(visible=1)])
         r["requests"].extend([dict(frame=1), dict(frame=3), dict(frame=4)])
         self.assertEqual(coverage(r), (3, 2, 3))
+
+
+class NativeTests(unittest.TestCase):
+    def test_balanced_native_order(self):
+        trials = list(native.schedule(False))
+        self.assertEqual(len(trials), 360)
+        order = {}
+        for i, (case, task, arm, repeat) in enumerate(trials):
+            self.assertNotIn(task, [t for _, t, _, _ in trials[max(0, i - 5):i]])
+            order.setdefault((task[0], case, repeat), []).append(arm)
+        for (kind, case, repeat), pair in order.items():
+            self.assertCountEqual(pair, native.ARMS)
+            self.assertEqual(pair, order[kind, case, 1 - repeat][::-1])
+
+    def test_mouse_up_requires_corresponding_decision(self):
+        row = example("flash", [100, 900], [0], [(700, 0, 0, 0)])
+        act = dict(type="click", x=188, y=361)
+        row.update(arm="codex", hz=None, frames=[dict(ms=0, returned_ms=220)],
+                   requests=[dict(ms=230, frame=1, returned_ms=560, response=json.dumps({"action": act}))],
+                   engine=[{}], actions=[dict(ms=562, frame=1, action=act)],
+                   trace=[dict(type="click", ms=562, x=144, y=173, returned_ms=1200, receipt_ms=1201)])
+        native.verify_chain(row)
+        self.assertEqual(replay_index(row)["returned"], [220])
+        self.assertEqual(replay_index(row)["proposals"][0][2], "click (188, 361) / 1000")
+        for key in ("actions", "events", "trace", "engine", "requests", "frames"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                native.verify_chain({**row, key: []})
+        row["trace"][0]["ms"] = 710
+        with self.assertRaises(ValueError):
+            native.verify_chain(row)
+        row["trace"][0]["ms"] = 562
+        row["actions"][0]["action"]["x"] += 100
+        with self.assertRaises(ValueError):
+            native.verify_chain(row)
+
+    def test_capture_can_outlast_signal(self):
+        row = example("flash", [100, 500], [0], [(501, 1, 0, -1)])
+        row.update(arm="dsh", hz=None, frames=[dict(ms=1, returned_ms=890)], events=[],
+                   status="timeout", ms=900, engine=[])
+        native.verify_chain(row)
+        row["status"] = "success"
+        with self.assertRaises(ValueError):
+            native.verify_chain(row)
+
+    def test_wait_and_done_are_different(self):
+        row = example("flash", [100, 900], [0], [(700, 0, 0, 0)])
+        wait, done = dict(type="wait", ms=300), dict(type="done", text="done")
+        row.update(arm="dsh", hz=None, events=[], status="agent.done", ms=800, engine=[{}, {}],
+                   frames=[dict(ms=1, returned_ms=100), dict(ms=520, returned_ms=621)],
+                   requests=[dict(ms=102, frame=1, returned_ms=200, response=json.dumps({"action": wait})),
+                             dict(ms=625, frame=2, returned_ms=790, response=json.dumps({"action": done}))],
+                   actions=[dict(ms=210, frame=1, action=wait), dict(ms=798, frame=2, action=done)])
+        native.verify_chain(row)
+        self.assertEqual(replay_index(row)["proposals"][0][2], "wait 300 ms")
+        row["frames"][1]["ms"] = 215
+        with self.assertRaises(ValueError):
+            native.verify_chain(row)
+        row["frames"][1]["ms"] = 520
+        row["actions"][1]["action"] = wait
+        row["requests"][1]["response"] = json.dumps({"action": wait})
+        with self.assertRaises(ValueError):
+            native.verify_chain(row)
+
+    def test_failed_capture_invalidates_prior_click(self):
+        async def exercise():
+            tool = NativeCUA("dsh")
+            tool.granted, tool.scale = True, 2
+            with patch.object(tool, "program", side_effect=RuntimeError("lost window")):
+                with self.assertRaises(RuntimeError):
+                    await tool.screenshot()
+                with self.assertRaises(ValueError):
+                    await tool.click(144, 173)
+            await tool.close()
+            self.assertFalse(tool.granted)
+        asyncio.run(exercise())
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ import simd
 
 // Headless checks for the continuous Blossom motion model and the FFT analyser.
 //
-// xcrun swiftc -swift-version 5 -target arm64-apple-macosx26.0 -parse-as-library \
+// xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -parse-as-library \
 //   client/Sources/Motion.swift client/Sources/Dictation.swift client/Sources/BlossomMotion.swift \
 //   client/Tests/BlossomMotionTests.swift -o /tmp/skydive-blossomtests
 // /tmp/skydive-blossomtests

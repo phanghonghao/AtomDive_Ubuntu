@@ -210,10 +210,26 @@ struct InkTests {
         canvas.bounds = CGRect(origin: .zero, size: surface.picture.size)
         for drawing in [circle, line, platter, label] { canvas.append(drawing) }
         precondition(canvas.subviews.count == 3 && canvas.isFlipped)
-        let glass = canvas.subviews[1] as! NSGlassEffectView
+        let glass = canvas.subviews[1]
         precondition(glass.frame == CGRect(x: 50, y: 60, width: 200, height: 40))
-        precondition(glass.tintColor == platter.fill && glass.cornerRadius == 7)
+        if #available(macOS 26.0, *) {
+            let native = glass as! NSGlassEffectView
+            precondition(native.tintColor == platter.fill && native.cornerRadius == 7)
+        } else {
+            precondition(glass is InkMaterialPlatter && glass.layer?.cornerRadius == 7)
+        }
+        precondition(glass.alphaValue == 0)
+        canvas.advanceAnimations(to: ProcessInfo.processInfo.systemUptime + 10)
+        precondition(glass.alphaValue == 1)
         precondition(canvas.convert(glass.frame, to: nil).size == CGSize(width: 400, height: 80))
+
+        // Exercise the fallback even on systems with native Liquid Glass.
+        let material = InkMaterialPlatter(frame: glass.frame, tint: platter.fill)
+        precondition(material.material == .popover && material.blendingMode == .behindWindow)
+        precondition(material.state == .active && material.layer?.masksToBounds == true)
+        precondition(material.subviews.last?.layer?.backgroundColor == platter.fill?.cgColor)
+        material.setFrameSize(CGSize(width: 300, height: 60))
+        precondition(material.subviews.last?.frame == material.bounds)
 
         // Each append starts its own timed animation; a deterministic step and
         // the real run-loop timer both finish it and stop the timer.
@@ -247,7 +263,7 @@ struct InkTests {
         anchored.append(try draw("platter 100,100,300,140 tint #11111188 radius 7"), anchor: anchor, playbackID: 4)
         precondition(anchored.applyAnchorFrame(movedWindow, for: anchor))
         precondition(anchored.vectorAnchorTransforms == [CGAffineTransform(translationX: 15, y: -20)])
-        let anchoredGlass = anchored.subviews[1] as! NSGlassEffectView
+        let anchoredGlass = anchored.subviews[1]
         precondition(anchoredGlass.frame == CGRect(x: 113, y: 77, width: 200, height: 40))
         anchored.cancelAll()
         precondition(!anchored.isAnimating && !anchored.animationTimerScheduled)
@@ -280,6 +296,6 @@ struct InkTests {
         let cancelledResult = await cancelledWaiter.value
         precondition(!cancelledResult && cancelledPlayback.isFinished && cancelledPlayback.wasCancelled)
 
-        print("PASS: seven ink primitives, pixel projection, progressive pressure trim, timing, anchor offset, native glass layering, display fences, awaitable playback and malformed commands")
+        print("PASS: seven ink primitives, pixel projection, progressive pressure trim, timing, anchor offset, glass and material layering, display fences, awaitable playback and malformed commands")
     }
 }

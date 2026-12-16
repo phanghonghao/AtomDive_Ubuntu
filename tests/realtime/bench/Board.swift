@@ -2,6 +2,8 @@ import AppKit
 import ScreenCaptureKit
 import AVFoundation
 
+let nativeInput = CommandLine.arguments.contains("--native-input")
+
 // Record only this process's fixture. The banner and result are siblings of
 // the model-facing view, never composited into the JPEG it sends to planners.
 final class Recording: NSObject, SCRecordingOutputDelegate {
@@ -224,7 +226,7 @@ final class Board: NSView {
             Task {
                 do {
                     if let path = message["path"] as? String {
-                        slate.run = "AtomDive    /    Freefall"
+                        slate.run = nativeInput ? "DSH    /    Codex    /    Native input" : "AtomDive    /    Freefall"
                         slate.goal = "Qwen4-35B-A3B     /     Window input benchmark"
                         slate.result = ""
                         slate.clicks = []
@@ -274,7 +276,7 @@ final class Board: NSView {
             slate.result = message["text"] as! String
             slate.display()
             emit(["video_s": recording.seconds, "transitions": transitions])
-        case "frame":
+        case "frame" where !nativeInput:
             let now = ms
             advance(now)
             guard !finished else { emit(["finished": true]); return }
@@ -285,7 +287,7 @@ final class Board: NSView {
             cacheDisplay(in: bounds, to: bitmap)
             let jpeg = bitmap.representation(using: .jpeg, properties: [.compressionFactor: 0.9])!
             emit(["jpeg": jpeg.base64EncodedString(), "ms": now, "phase": phase, "visible": visible, "step": step + 1])
-        case "click":
+        case "click" where !nativeInput:
             // Only dispatch to this view, never to the user's desktop.
             let pt = NSPoint(x: message["x"] as! Double, y: message["y"] as! Double)
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -307,7 +309,7 @@ let window = NSWindow(contentRect: board.slate.bounds, styleMask: [.borderless],
 window.title = "AtomDive Bench"
 window.contentView = board.slate
 board.slate.addSubview(board)
-window.ignoresMouseEvents = true
+window.ignoresMouseEvents = !nativeInput
 window.isMovable = false
 window.appearance = NSAppearance(named: .aqua)
 window.center()

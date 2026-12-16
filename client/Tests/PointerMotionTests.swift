@@ -3,7 +3,7 @@ import Foundation
 
 // Standalone, headless checks for the pointer timeline.
 //
-//   xcrun swiftc -swift-version 5 -target arm64-apple-macosx26.0 -parse-as-library \
+//   xcrun swiftc -swift-version 5 -target arm64-apple-macosx14.0 -parse-as-library \
 //     Sources/Motion.swift Sources/Action.swift Sources/PointerMotion.swift \
 //     Tests/PointerMotionTests.swift -o /tmp/skydive-pointertests
 //   /tmp/skydive-pointertests

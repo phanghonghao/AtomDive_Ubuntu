@@ -6,6 +6,19 @@
 .benchmark .lead { max-width: 860px; }
 .benchmark small span { white-space: nowrap; }
 .finding { margin-top: 12px; color: var(--sea-dark); font-weight: 560; }
+#native { scroll-margin-top: 28px; }
+#native-finding {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+#native-finding div { display: flex; flex-wrap: wrap; gap: 5px 20px; }
+#native-finding div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+#native-finding dt { width: 100%; font-size: 14px; font-weight: 570; }
+#native-finding dd { margin: 0; font-size: 13px; color: var(--muted); white-space: nowrap; }
+#native-finding strong { margin-left: 3px; color: var(--sea-dark); font-size: 18px; font-weight: 620; }
 .filters, .filters > label, .run-select, .transport, .exports {
   display: flex;
   flex-wrap: wrap;
@@ -16,9 +29,9 @@
 .filters > label, .benchmark button, .benchmark select, .filters fieldset { font-size: 14px; font-weight: 560; }
 .benchmark select, .run-select button, .filters fieldset {
   color: var(--ink);
-  border: 1px solid #b4cbce;
+  border: 1px solid var(--control-border, #b4cbce);
   border-radius: 7px;
-  background: white;
+  background: var(--control-bg, white);
 }
 .benchmark select, .run-select button {
   height: 42px;
@@ -30,14 +43,12 @@
 .filters fieldset label { cursor: pointer; flex: auto; position: relative; }
 .filters fieldset input { position: absolute; clip-path: inset(50%); width: 1px; }
 .filters fieldset span { display: block; text-align: center; padding: 7px 16px; border-radius: 4px; }
-.filters fieldset input:checked + span { background: var(--sea-dark); color: white; }
+.filters fieldset input:checked + span { background: var(--sea-dark); color: var(--bg, white); }
 .filters fieldset input:focus-visible + span { outline: 2px solid #126ac1; }
-.filters #policy input:checked + span { background: #224566; }
-.filters fieldset label:hover span, .run-select button:hover, .transport button:hover { background: var(--surface); }
+.filters #policy input:checked + span { background: #224566; color: white; }
+.filters label:hover input:not(:checked) + span, .run-select button:hover, .transport button:hover { background: var(--surface); }
 #task-description, .bench-note, #capture { font-size: 14px; color: var(--muted); margin-top: 12px; }
 #comparison-note { color: var(--ink); font-weight: 540; }
-.bench-scope { margin-top: 14px; padding: 8px 0; border-width: 1px 0; border-radius: 0; }
-.bench-scope summary { font-size: 15px; }
 .table-wrap { margin-top: 18px; }
 #scores { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
 #scores td, #scores th { padding: 16px; border-bottom: 1px solid var(--line); }
@@ -51,7 +62,7 @@
   width: calc(100% - 32px);
   height: 3px;
   content: "";
-  background: linear-gradient(to right, var(--sea) var(--share), #deeaeb var(--share));
+  background: linear-gradient(to right, var(--sea) var(--share), var(--bar-track, #deeaeb) var(--share));
 }
 .replay {
   margin-top: 32px;
@@ -61,7 +72,7 @@
 }
 .replay > div:fullscreen { display: grid; place-items: center; grid-template-rows: 1fr auto; background: #10232a; }
 .replay > div:fullscreen video { height: calc(100dvh - 48px); object-fit: contain; }
-.replay > div:fullscreen .transport { background: white; width: 100%; padding: 0 16px; }
+.replay > div:fullscreen .transport { background: var(--card-bg, white); width: 100%; padding: 0 16px; }
 #film { cursor: pointer; aspect-ratio: 768 / 620; background: #112a32; border: 1px solid var(--line); }
 .transport { flex-wrap: nowrap; font-size: 12px; margin-top: 4px; gap: 8px; }
 .transport input { min-width: 0; flex: 1; accent-color: var(--sea); }
@@ -82,11 +93,14 @@
   font-weight: 480;
 }
 #timeline span { min-width: 68px; color: var(--sea-dark); text-align: right; }
-#timeline button:hover, #timeline .active { background: #e8f5f3; }
+#timeline button:hover, #timeline .active { background: var(--active-row, #e8f5f3); }
 #timeline .active { box-shadow: inset 3px 0 var(--sea); }
 .exports { gap: 12px 26px; margin-top: 18px; font-size: 14px; color: var(--sea); }
 .exports a:hover { text-decoration: underline; }
 @media (max-width: 970px) {
+  #native-finding div { column-gap: 12px; }
+  #native-finding div + div { padding-left: 14px; }
+  #native-finding strong { font-size: 16px; }
   .replay { grid-template-columns: 1fr; gap: 18px; }
   #film { max-height: 480px; object-fit: contain; }
   #scores td, #scores th { padding: 14px 8px; }
@@ -100,7 +114,15 @@
   #scores tr + tr { margin-top: 16px; }
   .benchmark { padding: 28px 0; }
 }
+@media (max-width: 820px) {
+  #native-finding { grid-template-columns: 1fr; padding: 0; }
+  #native-finding div { padding: 12px 0; align-items: baseline; }
+  #native-finding div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  #native-finding dt { flex: 1; }
+  #native-finding dd { min-width: 100px; }
+}
 @media (max-width: 500px) {
+  #native-finding dt { flex: 0 0 100%; }
   .filters > label, .filters fieldset { width: 100%; }
   .filters select { flex: 1; }
   .filters fieldset span { padding: 7px 4px; font-size: 13px; }
