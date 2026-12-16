@@ -65,8 +65,10 @@ These are client timers, not end-to-end latency guarantees.
 While partial, the model may inspect or wait. Only explicit local intent can prepare one of
 Mail, Notes, Safari, Calendar, Reminders, Contacts or Finder, or request `mail_draft`
 (blank `mailto:` in Mail). The client rechecks that intent and deduplicates completed preparations.
-Clarifications preserve progress; a correction or takeover revokes stale work. A spoken stop
-pauses the session. After final speech the app asks for individual input approval by default,
+Clarifications preserve progress; a correction or takeover revokes stale work. A new transcript
+revokes a pending `confirm` click even after approval, including during the countdown.
+A spoken stop such as "别删" or "don't pay" pauses the session.
+After final speech the app asks for individual input approval by default,
 disallows `seq` and rejects control characters in `type`. `live.done` ends one turn and leaves
 capture active for the next request until the user pauses or stops.
 

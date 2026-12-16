@@ -90,8 +90,12 @@ struct LiveSpeechTests {
             precondition(LiveSpeech.Intent(word).app == nil, word)
         }
         for word in ["暂停", "去邮箱里，停一下", "不要发送", "先别发", "先别点发送", "不要按", "别点击",
-                     "取消发送", "Please stop", "Don't send", "Don't click"] {
+                     "取消发送", "别删", "先不要删除", "不要付款", "别支付", "Please stop", "Don't send",
+                     "Don't click", "don't delete", "Do not delete it", "Don’t pay", "do not pay"] {
             precondition(LiveSpeech.Intent(word).stop, word)
+        }
+        for word in ["删除邮件", "查看付款记录", "delete the draft", "show payments", "don't delay"] {
+            precondition(!LiveSpeech.Intent(word).stop, word)
         }
         for value in ["ok\r", "\n", "to\tbody", "a\u{2028}b"] {
             precondition(!LiveSpeech.singleStep(AgentAction(type: "type", text: value)))

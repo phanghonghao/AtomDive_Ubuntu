@@ -83,6 +83,21 @@ class LiveTest(SessionFixture):
         self.assertFalse(self.engine.requests)
         self.assertIsNone(self.session.action)
 
+    async def test_new_speech_revokes_started_confirmation(self):
+        self.engine.value = {"type": "confirm", "x": 250, "y": 500, "ms": 5000}
+        await self.say(1, "删除邮件", True)
+        await self.desktop_frame()
+        old = (await self.expect("action.created"))["action_id"]
+        await self.step("started")
+        await self.say(2, "删除邮件\n先别")
+        self.assertIsNone(self.session.action)
+        self.assertEqual((await self.expect("action.cancelled"))["action_id"], old)
+        await self.say(3, "删除邮件\n先别删除", True)
+        await self.ack(old, "completed")
+        self.assertEqual((await self.expect("action.ignored"))["action_id"], old)
+        self.assertFalse(self.session.timeline.confirmed)
+        self.assertIsNone(self.session.timeline.last_click)
+
     async def test_speculation_is_read_only(self):
         with self.assertRaises(ValueError):
             decode_decision('{"say":"","action":{"type":"mail_draft"}}', True)

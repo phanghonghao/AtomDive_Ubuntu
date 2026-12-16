@@ -296,7 +296,7 @@ final class Companion: ObservableObject {
         transcript = text
         utterance = text
         partial?.cancel()
-        if stable && intent != speech.intent {
+        if proposal?.action.type == "confirm" || (stable && intent != speech.intent) {
             publishSpeech(final: false)
         } else {
             partial = Task { [weak self] in
@@ -323,8 +323,10 @@ final class Companion: ObservableObject {
             recipientQuery = speech.recipientQuery
             contacts.find(recipientQuery)
         }
-        if mode == .approval, let item = proposal, !speech.allows(item.action) {
-            link.ack(item.id, status: "cancelled")
+        if let item = proposal, item.action.type == "confirm" || (mode == .approval && !speech.allows(item.action)) {
+            // Between approval and the started ACK the peer can't accept a second
+            // decision. The speech revision revokes the action on the server.
+            if mode == .approval || execution != nil { link.ack(item.id, status: "cancelled") }
             clearProposal()
             transition(.sharing, "正在听补充")
         }
@@ -599,6 +601,7 @@ final class Companion: ObservableObject {
             if live {
                 let preparation = speech.allows(action)
                 guard !speech.text.isEmpty, LiveSpeech.singleStep(action),
+                      action.type != "confirm" || utterance.isEmpty,
                       preparation || (event.speechRevision == speech.revision && action.type != "mail_draft"
                           && (speech.final || Self.readOnlyActions.contains(action.type))) else {
                     link.ack(id, status: "cancelled")

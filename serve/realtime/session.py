@@ -218,7 +218,9 @@ class Session:
         t.prepare = [step for step in t.prepare if step not in t.prepared]
         self.wait_until = None
         a = self.action
-        keep = a and (a.started or (a.value['type'] == 'open_app' and a.value['name'] == prepare)
+        # A started confirmation is still a pending click, approved for the previous transcript only.
+        keep = a and ((a.started and a.value['type'] != 'confirm')
+                      or (a.value['type'] == 'open_app' and a.value['name'] == prepare)
                       or (a.value['type'] == 'mail_draft' and msg.get('draft'))
                       or (a.value['type'] == 'inspect' and continuing))
         if a and not keep:

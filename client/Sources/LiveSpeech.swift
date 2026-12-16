@@ -27,9 +27,10 @@ struct LiveSpeech {
             func matches(_ pattern: String) -> Bool { normalized.range(of: pattern, options: .regularExpression) != nil }
             stop = ["停", "别动", "取消", "够了"].contains(normalized)
                 || ["停一下", "先别动", "停止", "停下", "暂停", "算了", "取消任务", "取消发送",
-                    "别发", "不要发", "不要点", "别点", "别按", "不要按", "不要提交", "别提交"]
+                    "别发", "不要发", "不要点", "别点", "别按", "不要按", "不要提交", "别提交",
+                    "别删", "不要删", "别付款", "不要付款", "别支付", "不要支付"]
                     .contains(where: zh.contains)
-                || matches(#"\b(?:stop|pause|cancel|(?:don['’]?t|do not) (?:send|click|press|submit))\b"#)
+                || matches(#"\b(?:stop|pause|cancel|(?:don['’]?t|do not)\s+(?:send|click|press|submit|delete|pay))\b"#)
             correction = ["改成", "改为", "不对", "说错了", "不是", "instead", "actually", "scratch that"]
                 .contains(where: normalized.contains)
             guard !stop, !correction else { return }
