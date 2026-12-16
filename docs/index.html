@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Basalt Realtime：在 Mac 上边说边做的桌面助手。语音在本机转写，画面由你自己的 Basalt 视觉服务处理。">
+  <title>Basalt Realtime · 实时桌面助手</title>
+  <link rel="icon" href="assets/app-icon.png" type="image/png" sizes="128x128">
+  <link rel="preload" href="assets/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/site.js"></script>
+</head>
+<body>
+  <main>
+    <div class="hero">
+      <header class="wrap">
+        <a class="brand" href="./"><img width="42" height="42" alt="" src="assets/app-icon.png">Basalt</a>
+        <nav aria-label="项目">
+          <a href="#live">Live 示例</a>
+          <a href="#setup">安装</a>
+          <a href="https://github.com/thuasta/basalt-realtime/tree/lmh/realtime-live">
+            <img src="assets/github.svg" alt="" width="18" height="18">GitHub
+          </a>
+        </nav>
+      </header>
+      <div class="title">
+        <h1>Basalt Realtime</h1>
+        <p>在 Mac 上边说边做的桌面助手。<br>语音在本机转写，画面交给你自己的视觉模型。</p>
+        <a class="primary" href="#download"><img src="assets/download.svg" alt="" width="19" height="19">下载双端</a>
+      </div>
+      <div class="preview">
+        <img id="panel" src="assets/live-0.png" width="480" height="72" alt="Live 输入条：去邮箱">
+        <span id="caption">正在打开邮件</span>
+      </div>
+    </div>
+
+    <section class="wrap live" id="live" aria-labelledby="example">
+      <div class="heading">
+        <div>
+          <small>Live · 交互示例</small>
+          <h2 id="example">“去邮箱里给老师写封邮件”</h2>
+        </div>
+        <div class="controls">
+          <button id="prev" aria-label="上一步" title="上一步" disabled><img src="assets/arrow-left.svg" alt=""></button>
+          <button id="next" aria-label="下一步" title="下一步"><img src="assets/arrow-right.svg" alt=""></button>
+        </div>
+      </div>
+      <div class="steps" role="group" aria-label="语音片段">
+        <button aria-pressed="true" data-caption="正在打开邮件">
+          <span>01</span><strong>去邮箱</strong>
+          <span>听到明确的打开指令，先切到邮件。</span>
+        </button>
+        <button aria-pressed="false" data-caption="准备草稿 · 请确认收件人">
+          <span>02</span><strong>给老师写封邮件</strong>
+          <span>接着打开空白草稿，询问是哪位老师。</span>
+        </button>
+        <button aria-pressed="false" data-caption="查找李老师 · 等待选择">
+          <span>03</span><strong>李老师，下周答疑时间</strong>
+          <span>在本机查找联系人。你选择地址，逐步确认输入和发送。</span>
+        </button>
+      </div>
+      <output id="feedback" class="sr-only" aria-live="polite"></output>
+    </section>
+
+    <section id="download" aria-labelledby="get">
+      <div class="wrap">
+        <div class="heading">
+          <div><small>v0.8.0-rt.1</small><h2 id="get">下载 Basalt Realtime</h2></div>
+          <a href="https://github.com/thuasta/basalt-realtime/releases/tag/v0.8.0-rt.1">发行说明<img src="assets/arrow-up-right.svg" alt=""></a>
+        </div>
+        <div class="build">
+          <img src="assets/monitor.svg" alt="">
+          <div><h3>macOS 客户端</h3><p>Apple 芯片 · macOS 26+ · 本地签名，未经公证</p></div>
+          <a href="https://github.com/thuasta/basalt-realtime/releases/download/v0.8.0-rt.1/Basalt-Realtime-v0.8.0-rt.1-macos-arm64.zip">
+            <img src="assets/download.svg" alt="">下载 ZIP
+          </a>
+        </div>
+        <div class="build">
+          <img src="assets/server.svg" alt="">
+          <div><h3>Linux 服务端</h3><p>x64 · NVIDIA Blackwell · CUDA 13 · 模型另备</p></div>
+          <a href="https://github.com/thuasta/basalt-realtime/releases/download/v0.8.0-rt.1/basalt-v0.8.0-rt.1-linux-x64.tar.gz">
+            <img src="assets/download.svg" alt="">下载 TAR.GZ
+          </a>
+        </div>
+        <a class="checksum" href="https://github.com/thuasta/basalt-realtime/releases/download/v0.8.0-rt.1/SHA256SUMS">SHA256SUMS<img alt="" src="assets/download.svg"></a>
+      </div>
+    </section>
+
+    <section class="wrap setup" id="setup" aria-labelledby="install">
+      <div>
+        <small>快速开始</small>
+        <h2 id="install">连接你的模型</h2>
+        <a href="https://github.com/thuasta/basalt-realtime/blob/lmh/realtime-live/docs/realtime.md">服务端文档<img src="assets/arrow-up-right.svg" alt=""></a>
+        <a href="https://github.com/thuasta/basalt-realtime/blob/lmh/realtime-live/docs/realtime-desktop.md">Live 与权限<img src="assets/arrow-up-right.svg" alt=""></a>
+      </div>
+      <div class="instructions">
+        <h3>1. 启动 Linux 视觉服务</h3>
+        <p>校验并解压服务端，在解压目录中运行。先安装 uv 和 CUDA 13，确保能加载 cuBLAS。将 MODEL.basalt 换成带视觉投影器的模型路径。</p>
+        <div class="command">
+          <pre><code>uv sync --frozen --python 3.12
+uv pip install --python .venv/bin/python -r serve/realtime/requirements.txt
+.venv/bin/python -m serve.server --engine-bin bin/basalt \
+  --model MODEL.basalt --alias Qwen4-35B-A3B --vision dynamic \
+  --host 127.0.0.1 --port 8080 --max-running 2 --realtime</code></pre>
+          <button aria-label="复制启动命令" title="复制启动命令"><img src="assets/copy.svg" alt=""></button>
+        </div>
+        <h3>2. 在 Mac 上建立连接</h3>
+        <p>把 user@gpu-host 换成自己的 SSH 目标。终端保持连接，服务端无需开放公网端口。</p>
+        <div class="command">
+          <pre><code>ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@gpu-host</code></pre>
+          <button aria-label="复制转发命令" title="复制转发命令"><img src="assets/copy.svg" alt=""></button>
+        </div>
+        <h3>3. 先试试红色按钮</h3>
+        <p>校验 ZIP 并解压，打开 Basalt Realtime。从菜单栏选择「红色按钮演示」，在合成画面里验证推理和撤销。演示不会操作真实桌面。</p>
+        <p>使用 Live 时，点输入条右侧的波形图标，确认共享范围。模型会看到所选画面和转写，静音不会结束屏幕共享。</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Basalt Realtime</span>
+    <a href="https://github.com/jesdga95/basalt/releases/tag/v0.8.0">Basalt v0.8.0</a>
+    <a href="https://github.com/thuasta/basalt-realtime/blob/lmh/realtime-live/LICENSE">MIT</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>io.github.thuasta.basalt-realtime</string>
+    <key>CFBundleName</key><string>Basalt Realtime</string>
+    <key>CFBundleDisplayName</key><string>Basalt Realtime</string>
+    <key>CFBundleExecutable</key><string>BasaltRealtime</string>
+    <key>CFBundleIconFile</key><string>AppIcon.icns</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.8.0</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>听写和 Live 使用本机麦克风，静音或结束后停止采集。</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>在本机识别语音。Live 仅向已连接的 Basalt 服务发送转写与共享画面。</string>
+    <key>NSContactsUsageDescription</key><string>在本机查找 Live 写信时提到的联系人。只有你选中的地址会加入任务。</string>
+    <key>NSScreenCaptureUsageDescription</key><string>仅在开始共享后，将所选显示器的画面通过本机转发发送给 Basalt。</string>
+    <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict>
+</plist>

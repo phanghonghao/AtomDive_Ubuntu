@@ -515,6 +515,9 @@ tokenizer.doc = {type = "directory", default = "`pack/full/tokenizer`", text = "
 open.flag = {action = "switch"}
 open.help = "open the local page in the browser once the model is ready"
 open.doc = {type = "switch", default = "off", text = "Open the web page when ready."}
+realtime.flag = {action = "switch"}
+realtime.help = "enable loopback video action sessions on /v1/realtime and /v1/realtime/calls"
+realtime.doc = {type = "switch", default = "off", text = "Enable [continuous video and action sessions](../realtime.md) on the API listener. Requires vision and the optional video dependencies."}
 fit-max-tokens.flag = {action = "switch", scope = "entry"}
 fit-max-tokens.help = "clamp max_tokens to the remaining context instead of rejecting the request with 400"
 fit-max-tokens.doc = {type = "switch", default = "off", text = "Clamp `max_tokens` to the remaining context instead of a 400."}
