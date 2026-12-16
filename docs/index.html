@@ -10,6 +10,7 @@
   <link rel="preload" href="assets/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/bench.css">
+  <link rel="stylesheet" href="assets/engine.css">
   <script defer src="assets/qwen4-runs.js"></script>
   <script defer src="assets/bench.js"></script>
   <script defer src="assets/site.js"></script>
@@ -28,8 +29,8 @@
           <a href="#evidence" data-i18n="nav_evidence">原理</a>
           <a href="#setup" data-i18n="nav_setup">安装</a>
           <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
-          <a class="nav-github" href="https://github.com/thuasta/AtomDive">
-            <img src="assets/github.svg" alt="" width="17" height="17">GitHub
+          <a class="nav-github" href="https://github.com/thuasta/AtomDive" aria-label="GitHub">
+            <img src="assets/github.svg" alt="" width="17" height="17"><span>GitHub</span>
           </a>
         </nav>
       </header>
@@ -112,7 +113,12 @@
       </div>
       <p id="comparison-note" class="bench-note"></p>
       <p class="bench-note" data-i18n="signal_note">按轮计数：采到关键画面 → 据此发起规划，含随后取消的请求。换位和下移只计新位置，接力要求三次齐全。</p>
-      <p class="bench-note" data-i18n="cmp_note">Freefall 对照保留原生观察器和等待逻辑，仅在它询问是否重规划时固定回答 1.0，Local 为 0.1，中断阈值为 0.6。两者均非完整语音产品。普通采集默认 4 Hz，Qwen Live 的 1 Hz 上限属于另一条语音路径。未测 Codex / DSH 原生 CUA。</p>
+      <p class="bench-note" data-i18n="cmp_note">Freefall 对照保留原生观察器和等待逻辑，仅在它询问是否重规划时固定回答 1.0，Local 为 0.1，中断阈值为 0.6。两者均非完整语音产品。普通采集默认 4 Hz，Qwen Live 的 1 Hz 上限属于另一条语音路径。</p>
+      <details class="bench-scope">
+        <summary data-i18n="native_title">为什么没有 DSH 和 Codex 原生 CUA 的成绩？</summary>
+        <p data-i18n="native_access">DSH（DeepSeek Harness）和 Codex 的原生工具都已启动，但都停在测试应用 AtomDiveBench 的访问授权请求。没有进入计时，也没有把未测记成失败。</p>
+        <p data-i18n="native_scope">这组测试比较 AtomDive 和 Freefall 如何规划下一步。让同一个 Qwen4 规划器调用不同的原生截图和点击工具，比较的是工具链路，结果应单列。下方的串行截图流程只作示意，不代表 DSH 或 Codex 的实测表现。</p>
+      </details>
       <div class="replay">
         <div>
           <video id="film" muted playsinline preload="metadata" width="768" height="620" aria-labelledby="trial-title"></video>
@@ -166,7 +172,76 @@
       </div>
     </section>
 
-    <section class="band" id="evidence" aria-labelledby="evidence-title">
+    <section class="engine" id="evidence" aria-labelledby="engine-title">
+      <div class="wrap">
+        <small>Basalt · /v1/realtime</small>
+        <h2 id="engine-title" data-i18n="engine_title">模型还在推理，按钮移走了</h2>
+        <p class="engine-intro" data-i18n="engine_intro">AtomDive 改了 Basalt 服务层的调度，让收帧、视觉编码和决策在同一会话中各自推进。模型权重和 CUDA 内核不变。</p>
+
+        <div class="engine-head">
+          <h3 data-i18n="serial_title">串行截图 CUA</h3>
+          <span data-i18n="serial_note">流程示意 · 执行动作后才取下一帧</span>
+        </div>
+        <ol class="serial">
+          <li><img src="assets/monitor.svg" alt=""><span data-i18n="serial_shot">截取画面</span></li>
+          <li><img src="assets/cpu.svg" alt=""><span data-i18n="serial_plan">推理定位</span></li>
+          <li><img src="assets/mouse-pointer-2.svg" alt=""><span data-i18n="serial_click">执行点击</span></li>
+          <li><img src="assets/image.svg" alt=""><span data-i18n="serial_next">再次截图</span></li>
+        </ol>
+
+        <figure class="engine-run" aria-labelledby="engine-run-title">
+          <div class="engine-head">
+            <h3 id="engine-run-title">AtomDive <span>Realtime</span></h3>
+            <span data-i18n="run_note">合成目标实测 · 第 8 至 14 帧 · 时间非等比</span>
+          </div>
+          <div class="lane">
+            <strong data-i18n="lane_video">持续收帧</strong>
+            <ol class="frame-strip" aria-hidden="true">
+              <li><i></i>F8</li><li><i></i>F9</li><li><i></i>F10</li>
+              <li><i></i>F11</li><li><i></i>F12</li><li><i></i>F13</li><li><i></i>F14</li>
+            </ol>
+            <span class="frame-shift" data-i18n="frame_shift">1,110 ms · F11 已接收</span>
+          </div>
+          <div class="lane">
+            <strong data-i18n="lane_vision">视觉编码</strong>
+            <div class="track">
+              <span class="encode">F8</span>
+              <span class="skip" data-i18n="skip_duplicate">跳过重复帧</span>
+              <span class="encode">F11</span>
+              <span class="skip" data-i18n="skip_duplicate">跳过重复帧</span>
+            </div>
+          </div>
+          <div class="lane">
+            <strong data-i18n="lane_model">模型推理</strong>
+            <div class="track">
+              <span class="cancelled"><b data-i18n="cancel_decode">F8 · 取消解码</b><time datetime="PT1.196S">1,196 ms</time></span>
+              <span class="resumed" data-i18n="resume_decode">F11 · 重新推理</span>
+            </div>
+          </div>
+          <div class="lane">
+            <strong data-i18n="lane_action">执行回执</strong>
+            <div class="track">
+              <span class="no-click" data-i18n="no_click">F8 没有发出点击</span>
+              <span class="hit"><img src="assets/check.svg" alt=""><b data-i18n="click_ack">F11 · 点击确认</b><time datetime="PT1.494S">1,494 ms</time></span>
+            </div>
+          </div>
+          <figcaption>
+            <div class="kv-heading">
+              <strong data-i18n="kv_title">第 11 帧 · 1,476 个输入 token</strong>
+              <a href="assets/loop-trace.jsonl" download>demo.py · JSONL<img src="assets/download.svg" alt=""></a>
+            </div>
+            <div class="kv-bar" aria-hidden="true"></div>
+            <div class="kv-key">
+              <span data-i18n="kv_cached">1,227 个来自 KV 缓存</span>
+              <span data-i18n="kv_fresh">新计算 249 个</span>
+            </div>
+            <p data-i18n="run_explain">模型刚对第 8 帧输出第一段文字，第 11 帧就传来了新位置。服务端中止旧解码，复用不变的输入前缀，最后只向新位置发出点击。</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="evidence-title">
       <div class="wrap evidence-grid">
         <div class="evidence-media">
           <figure class="trace-frame">
@@ -177,7 +252,7 @@
         <div class="evidence-copy">
           <small data-i18n="ev_kicker">实测闭环</small>
           <h2 id="evidence-title" data-i18n="ev_title">一次决策循环中的四帧</h2>
-          <p class="lead" data-i18n="ev_lead">在这次合成任务中，目标先后出现在四个位置。引擎处理了一次迟到的回执和一次解码中的画面变化。</p>
+          <p class="lead" data-i18n="ev_lead">同一次测试还演示了另一种情况：动作已经发出，按钮才移走。服务端按动作 ID 撤销请求，忽略迟到的回执。已发生的操作无法撤回。</p>
           <ol class="trace-list">
             <li>
               <strong data-i18n="ev1_t">01 · 过期动作立即撤销</strong>

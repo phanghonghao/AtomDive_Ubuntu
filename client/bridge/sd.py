@@ -111,7 +111,7 @@ def valid_tool(action):
         return False
     name = action.get("type")
     keys = set(action)
-    if name == "click":
+    if name == "click" or name == "move":
         return keys == {"type", "x", "y"} and _point(action["x"]) and _point(action["y"])
     if name == "click_ex":
         return (keys == {"type", "x", "y", "button", "count", "modifiers"}
@@ -119,8 +119,6 @@ def valid_tool(action):
                 and action["button"] in BUTTONS
                 and type(action["count"]) is int and action["count"] in (1, 2)
                 and _modifiers(action["modifiers"]))
-    if name == "move":
-        return keys == {"type", "x", "y"} and _point(action["x"]) and _point(action["y"])
     if name == "drag":
         return (keys == {"type", "x1", "y1", "x2", "y2", "button", "modifiers"}
                 and all(_point(action[axis]) for axis in ("x1", "y1", "x2", "y2"))
@@ -147,21 +145,17 @@ def valid_tool(action):
         app = action.get("name")
         return (keys == {"type", "name"} and isinstance(app, str)
                 and 0 < len(app) <= 128 and bool(app.strip()))
-    if name == "mail_draft":
+    if name == "mail_draft" or name == "done" or name == "screenshot":
         return keys == {"type"}
     if name == "wait":
         return (keys == {"type", "ms"} and type(action["ms"]) is int
                 and 0 <= action["ms"] <= 5000)
-    if name == "done":
-        return keys == {"type"}
     if name == "inspect":
         return _valid_inspect(action, keys)
     if name == "peek":
         target = action.get("target")
         return (keys == {"type", "target"} and isinstance(target, str) and len(target) <= 32
                 and target.isascii() and target.isdecimal())
-    if name == "screenshot":
-        return keys == {"type"}
     if name == "seq":
         steps = action.get("steps")
         return (keys == {"type", "steps"} and isinstance(steps, list) and 2 <= len(steps) <= 4

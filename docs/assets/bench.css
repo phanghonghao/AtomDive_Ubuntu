@@ -36,6 +36,8 @@
 .filters fieldset label:hover span, .run-select button:hover, .transport button:hover { background: var(--surface); }
 #task-description, .bench-note, #capture { font-size: 14px; color: var(--muted); margin-top: 12px; }
 #comparison-note { color: var(--ink); font-weight: 540; }
+.bench-scope { margin-top: 14px; padding: 8px 0; border-width: 1px 0; border-radius: 0; }
+.bench-scope summary { font-size: 15px; }
 .table-wrap { margin-top: 18px; }
 #scores { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
 #scores td, #scores th { padding: 16px; border-bottom: 1px solid var(--line); }

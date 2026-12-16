@@ -10,8 +10,20 @@ It is not voice-to-desktop latency. A fresh planner gets an already connected se
 The timer starts when the board is ready, before goal delivery and the first capture.
 Network, model inference, waiting, planner decisions, protocol acknowledgements and intermediate
 steps count. Connection setup, speech, human approval and global OS injection do not.
-Neither a model's `done` nor a successful tool call earns a point. Native Codex and DSH CUA
-have no authorized, matched Qwen4 runs here; missing results are not failures.
+Neither a model's `done` nor a successful tool call earns a point.
+
+## Why no native DSH or Codex scores?
+
+The DSH (DeepSeek Harness) and Codex computer-use tools both initialized, but each
+requested app-specific access to `AtomDiveBench`. Neither received that grant for this
+experiment. No timed trial started, so neither contributes a success, failure or latency.
+Using one Qwen4 planner with different native capture and input tools would be a separate
+driver comparison, not an end-to-end test of either product's own planner.
+
+The [serial screenshot loop](index.html#evidence) illustrates the order of operations.
+It was not a benchmark arm. Freefall keeps a background watcher, even with the Local policy.
+The [synthetic target trace](assets/loop-trace.jsonl) is a separate run of `demo.py`,
+not a timed benchmark trial or the Live speech recording.
 
 ## Timed signals
 
