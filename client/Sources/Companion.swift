@@ -99,6 +99,8 @@ final class Companion: ObservableObject {
     @Published var port = UserDefaults.standard.object(forKey: "serverPort") as? Int ?? 8080
     @Published var model = UserDefaults.standard.string(forKey: "serverModel") ?? "Qwen4-35B-A3B"
     @Published private(set) var live = false
+    @Published private(set) var fewerPrompts = false
+    private var liveGrant: (target: Desktop.LiveGrant, revision: Int)?
     @Published private(set) var transcript = ""
     @Published private(set) var listening = false
     @Published private(set) var muted = false
@@ -160,8 +162,10 @@ final class Companion: ObservableObject {
     }
     var screen: NSScreen? { NSScreen.screens.first { $0.displayID == displayID } }
     var goal: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var serverLabel: String { Pairing.address ?? "127.0.0.1:\(port)" }
     var endpoint: URL {
-        var address = URLComponents(string: "http://127.0.0.1:\(port)/v1/realtime")!
+        let scheme = Pairing.address == nil ? "http" : "wss"
+        var address = URLComponents(string: "\(scheme)://\(serverLabel)/v1/realtime") ?? URLComponents()
         address.queryItems = [URLQueryItem(name: "model", value: model)]
         return address.url!
     }
@@ -285,6 +289,9 @@ final class Companion: ObservableObject {
             resetContacts()
             transition(.sharing, "已停下 · 正在听更正")
         }
+        // Once the server has released the action, cancel its remaining key/click
+        // steps immediately. Before release, execute() fences the delayed ACK.
+        if liveGrant != nil, execution != nil, let item = proposal { discardStale(item.id) }
         let stable = intent.app != nil && intent == LiveSpeech.Intent(utterance)
         transcript = text
         utterance = text
@@ -311,6 +318,7 @@ final class Companion: ObservableObject {
             return
         }
         guard let fields = speech.update(utterance, final: final, address: selectedAddress) else { return }
+        if liveGrant != nil, execution != nil, let item = proposal { discardStale(item.id) }
         if selectedAddress == nil {
             recipientQuery = speech.recipientQuery
             contacts.find(recipientQuery)
@@ -620,6 +628,7 @@ final class Companion: ObservableObject {
             mark?(desktop.point(for: action, in: frame))
             transition(.approval)
             if shouldAutoApprove(action) { approve(id) }
+            else { approveRoutineAction() }
         case "action.acknowledged":
             guard let id = event.actionID else { return }
             if let status = event.status { note("确认 · \(status)") }
@@ -647,6 +656,24 @@ final class Companion: ObservableObject {
 
     func shouldAutoApprove(_ action: AgentAction) -> Bool {
         Self.readOnlyActions.contains(action.type) || (live ? speech.allows(action) : autoApprove)
+    }
+
+    func setFewerPrompts(_ enabled: Bool) {
+        guard live, mode == .confirm || active else { return }
+        fewerPrompts = enabled
+        if !enabled, liveGrant != nil {
+            takeover()
+        } else if enabled {
+            approveRoutineAction()
+        }
+        updateWindows?()
+    }
+
+    private func approveRoutineAction() {
+        guard live, fewerPrompts, mode == .approval, speech.final, utterance.isEmpty,
+              let item = proposal, let grant = desktop.liveGrant(item.action, from: item.frame) else { return }
+        liveGrant = (grant, speech.revision)
+        approve(item.id)
     }
 
     /// Menu toggle / "全部允许": persist the choice and approve a pending proposal.
@@ -771,7 +798,11 @@ final class Companion: ObservableObject {
                     configuration: NSWorkspace.OpenConfiguration())
                 feedback = "Requested a blank Mail draft. Verify the window; no recipient selected."
             default:
-                try await desktop.execute(item.action, from: item.frame)
+                if let liveGrant, !speech.permitsRoutine(revision: liveGrant.revision, utterance: utterance) {
+                    discardStale(item.id)
+                    return
+                }
+                try await desktop.execute(item.action, from: item.frame, grant: liveGrant?.target)
                 output = nil
             }
             guard !Task.isCancelled, proposal?.id == item.id else { return }
@@ -850,6 +881,7 @@ final class Companion: ObservableObject {
     private func clearProposal() {
         execution?.cancel()
         execution = nil
+        liveGrant = nil
         countdown = nil
         countdownCancelRequested = false
         mark?(nil)
@@ -870,6 +902,7 @@ final class Companion: ObservableObject {
 
     private func cleanup(takeover: Bool = false) {
         generation &+= 1
+        fewerPrompts = false
         starting?.cancel()
         starting = nil
         waitRefresh?.cancel()

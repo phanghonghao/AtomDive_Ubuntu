@@ -193,7 +193,8 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let top = area.maxY - (coexist ? 144 : 12)
         if !state.canEdit && composer.isKeyWindow { composer.orderOut(nil) }
-        composer.place(Composer(state: state), center: center, top: top, size: Composer.size)
+        composer.place(Composer(state: state), center: center, top: top,
+                       size: CGSize(width: Composer.width(for: state), height: Composer.size.height))
         notice.place(Notice(state: state), center: center, top: top - Composer.size.height - 6)
         let belowNotice = notice.frame.minY - 8
         if state.mode == .idle && !verify {
@@ -274,6 +275,12 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func settings() {
         let alert = NSAlert()
         alert.messageText = "Basalt Realtime"
+        let connection = ConnectionPicker()
+        connection.addItems(withTitles: ["本机端口（可用 SSH 转发）", "配对直连（局域网 / VPN）"])
+        connection.selectItem(at: Pairing.address == nil ? 0 : 1)
+        let pairing = NSSecureTextField()
+        pairing.placeholderString = Pairing.address.map { "已配对 \($0) · 留空保留" } ?? "粘贴 GPU 端的 ad1 配对码"
+        pairing.cell?.usesSingleLineMode = true
         let address = NSTextField(string: String(state.port))
         let model = NSTextField(string: state.model)
         let instructions = NSTextView()
@@ -296,14 +303,17 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let stop = keyPicker(".", stopTitle)
         address.placeholderString = "8080"
         model.placeholderString = "Qwen4-35B-A3B"
-        let form = NSGridView(views: [[NSTextField(labelWithString: "127.0.0.1 :"), address],
+        let form = NSGridView(views: [[NSTextField(labelWithString: "连接"), connection],
+                                      [NSTextField(labelWithString: "配对码"), pairing],
+                                      [NSTextField(labelWithString: "本机端口"), address],
                                       [NSTextField(labelWithString: "模型"), model],
                                       [NSTextField(labelWithString: "显示或隐藏"), launcher],
                                       [NSTextField(labelWithString: "停止并隐藏"), stop],
                                       [NSTextField(labelWithString: "自定义指令"), scroll]])
-        form.frame.size = NSSize(width: 370, height: 244)
-        form.column(at: 1).width = 270
-        form.row(at: 4).height = 110
+        form.frame.size = NSSize(width: 414, height: 312)
+        form.column(at: 1).width = 314
+        form.row(at: 6).height = 110
+        connection.bindRows(in: form)
         instructions.frame.size = NSSize(width: 250, height: 108)
         instructions.autoresizingMask = [.width]
         instructions.textContainer?.widthTracksTextView = true
@@ -316,7 +326,20 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 alert.informativeText = "自定义指令不能超过 32 KiB。"
                 continue
             }
-            if let port = Int(address.stringValue), (1...65535).contains(port), (1...256).contains(name.utf8.count) {
+            let direct = connection.indexOfSelectedItem == 1
+            if let port = direct ? state.port : Int(address.stringValue), (1...65535).contains(port), (1...256).contains(name.utf8.count) {
+                do {
+                    if direct {
+                        if !pairing.stringValue.isEmpty || Pairing.address == nil {
+                            try Pairing(pairing.stringValue).save()
+                        }
+                    } else if Pairing.address != nil {
+                        try Pairing.forget()
+                    }
+                } catch {
+                    alert.informativeText = error.localizedDescription
+                    continue
+                }
                 state.port = port
                 state.model = name
                 UserDefaults.standard.set(port, forKey: "serverPort")
@@ -343,7 +366,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return item
         }
         let editable = !state.active && state.mode != .dictating && state.mode != .confirm
-        add("Basalt Realtime   ·   127.0.0.1:\(state.port)", nil)
+        add("Basalt Realtime   ·   \(state.serverLabel)", nil)
         let key = shortcutTitle.isEmpty ? "" : "   \(shortcutTitle)Space"
         add((shown ? "隐藏并停止" : "显示输入条") + key, #selector(toggle))
         if state.active || state.isPractice || !editable {
@@ -399,6 +422,16 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
 @main
 enum BasaltRealtime {
     @MainActor static func main() {
+        if CommandLine.arguments.contains("--pair-stdin") {
+            do {
+                try Pairing(readLine() ?? "").save()
+                UserDefaults.standard.synchronize()
+                return
+            } catch {
+                FileHandle.standardError.write(Data((error.localizedDescription + "\n").utf8))
+                exit(1)
+            }
+        }
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         let delegate = Application()

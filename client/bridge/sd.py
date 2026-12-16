@@ -4,12 +4,13 @@ import argparse
 import asyncio
 import base64
 import json
+import secrets
 import uuid
 from collections import deque
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
-from aiohttp import ClientError, ClientSession, DummyCookieJar, TraceConfig, web
+from aiohttp import ClientError, ClientSession, DummyCookieJar, Fingerprint, TraceConfig, web
 from aiortc import RTCRtpReceiver, RTCSessionDescription
 from aiortc.exceptions import InvalidStateError, OperationError
 from aiortc.mediastreams import MediaStreamError
@@ -17,6 +18,7 @@ from av import AudioResampler
 from av.sidedata.sidedata import Type
 
 from serve.realtime import rtc
+from serve.realtime.pair import lan_address
 from . import memory
 
 PORT = 8091
@@ -35,6 +37,22 @@ ASR = Callable[[bytes], Awaitable[str | None]]
 
 async def no_redirect(*_):
     raise ClientError("Unexpected upstream redirect")
+
+
+def paired_server(code: bytes):
+    # The credential belongs to the private peer, never to an SDP offer or URL.
+    try:
+        version, host, port, pin, token = code.decode("ascii").split()
+        host = lan_address(host)
+        if version != "ad1" or not 1 <= int(port) <= 65535:
+            raise ValueError
+        if any(len(key) != 64 or len(bytes.fromhex(key)) != 32 for key in (pin, token)):
+            raise ValueError
+    except ValueError:
+        raise ValueError("配对码无效，请重新配对。") from None
+    authority = f"[{host}]" if ":" in host else host
+    return f"wss://{authority}:{int(port)}/v1/realtime", {
+        "ssl": Fingerprint(bytes.fromhex(pin)), "headers": {"Authorization": f"Bearer {token}"}}
 
 
 def compact_json(event):
@@ -261,8 +279,9 @@ class SDCall(rtc._Call):
 class Relay:
     """One upstream session per negotiated channel. No action is ever executed here."""
 
-    def __init__(self, http, call, identity, memory):
+    def __init__(self, http, call, identity, memory, paired=None):
         self.http = http
+        self.paired = paired
         self.call = call
         self.identity = identity
         self.memory = memory
@@ -302,7 +321,13 @@ class Relay:
         self.local_events = settings["local_events"]
         self.pulls.extend(settings["history_requests"])
         model = self.identity["model"]
-        self.ws = await self.http.ws_connect(UPSTREAM, params={"model": model}, heartbeat=20)
+        url, options = self.paired or (UPSTREAM, {})
+        try:
+            self.ws = await self.http.ws_connect(url, params={"model": model}, heartbeat=20, **options)
+        except (ClientError, TimeoutError):
+            if self.paired:
+                await self.call.send({"type": "error", "error": {"message": "直连失败，请检查网络、配对码和引擎状态。"}})
+            raise
         event = await self.ws.receive_json()
         if event["type"] != "session.created" or event["session"]["model"] != model:
             raise ConnectionError("Unexpected Basalt session")
@@ -891,7 +916,7 @@ async def _health(request, asr_factory):
     return web.json_response({"status": "ok", "asr": asr_factory is not None})
 
 
-async def _offer(request, asr_factory, calls):
+async def _offer(request, asr_factory, calls, paired=None):
     _require_local(request)
     if request.content_type != "application/json":
         raise web.HTTPUnsupportedMediaType()
@@ -904,7 +929,7 @@ async def _offer(request, asr_factory, calls):
         call = SDCall(asr_factory, local_events=settings["local_events"],
                       transcribe_only=settings["transcribe_only"])
         pc = call.pc
-        relay = Relay(request.app[CLIENT_KEY], call, identity, state)
+        relay = Relay(request.app[CLIENT_KEY], call, identity, state, paired)
         task = asyncio.create_task(call.run(lambda _: relay, settings))
         calls[call] = task
         task.add_done_callback(lambda done: _finished(calls, call, done))
@@ -941,7 +966,7 @@ async def _offer(request, asr_factory, calls):
         raise web.HTTPRequestTimeout() from None
 
 
-def application(asr_factory: Callable[[], ASR] | None = None):
+def application(asr_factory: Callable[[], ASR] | None = None, *, paired=None, ticket=None):
     rtc.configure_loopback()
     app = web.Application(client_max_size=HTTP_LIMIT)
     calls = {}
@@ -950,7 +975,14 @@ def application(asr_factory: Callable[[], ASR] | None = None):
         return await _health(request, asr_factory)
 
     async def offer(request):
-        return await _offer(request, asr_factory, calls)
+        nonlocal ticket
+        if paired:
+            # Other local processes must not borrow the paired GPU connection.
+            supplied = request.headers.get("X-Peer-Ticket", "").encode()
+            if not ticket or not secrets.compare_digest(supplied, ticket.encode()):
+                raise web.HTTPForbidden()
+            ticket = None
+        return await _offer(request, asr_factory, calls, paired)
 
     app.cleanup_ctx.append(_resources(calls))
     app.router.add_get("/health", health)

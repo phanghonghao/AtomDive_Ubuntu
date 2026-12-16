@@ -303,17 +303,90 @@ extension Desktop {
         }
     }
 
+    private func element(at point: CGPoint) -> AXUIElement? {
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, 0.08)
+        var element: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
+              let element else { return nil }
+        return element
+    }
+
+    // A click's effect is not described by its wire type. Grant only known native
+    // editing/navigation controls, never arbitrary buttons, web links or key chords.
+    nonisolated static func routineControl(_ action: AgentAction, app: String, role: String,
+                                           subrole: String?, label: String) -> Bool {
+        guard action.valid, Inspection.allowed(role: role, subrole: subrole),
+              (action.modifiers ?? []).isEmpty, (action.button ?? "left") == "left",
+              (action.count ?? 1) == 1 else { return false }
+        let writer = ["com.apple.mail", "com.apple.Notes", "com.apple.TextEdit"].contains(app)
+        guard writer || ["com.apple.finder", "com.apple.AddressBook", "com.apple.iCal",
+                         "com.apple.reminders"].contains(app) else { return false }
+        let field = (writer && ["AXTextField", "AXTextArea"].contains(role))
+            || role == "AXSearchField" || (role == "AXTextField" && subrole == "AXSearchField")
+        switch action.type {
+        case "type":
+            return field && action.text?.rangeOfCharacter(from: .controlCharacters.union(.newlines)) == nil
+        case "key":
+            return app == "com.apple.mail" && role == "AXTextField" && action.key == "Tab"
+        case "click", "click_ex":
+            if field || ["AXRow", "AXDisclosureTriangle"].contains(role) { return true }
+            guard role == "AXButton" else { return false }
+            return ["Search", "搜索", "Back", "返回", "前进"].contains(label)
+                || (app == "com.apple.mail" && ["New Message", "Compose", "新建邮件", "写邮件"].contains(label))
+        default: return false
+        }
+    }
+
+    enum LiveGrant {
+        case motion
+        case control(AXUIElement)
+    }
+
+    func liveGrant(_ action: AgentAction, from frame: DesktopFrame) -> LiveGrant? {
+        guard action.valid else { return nil }
+        if action.type == "scroll" || action.type == "move" { return .motion }
+        guard ["click", "click_ex", "type", "key"].contains(action.type),
+              let latest, AXIsProcessTrusted(), !IsSecureEventInputEnabled(),
+              let front = NSWorkspace.shared.frontmostApplication,
+              front.processIdentifier == frame.frontmost, let app = front.bundleIdentifier,
+              front.bundleURL?.path.hasPrefix("/System/") == true else { return nil }
+        let current = focusedTarget(frame.frontmost)
+        guard Self.sameElement(frame.window, latest.window, current.window) else { return nil }
+        let target: AXUIElement
+        if action.type == "type" || action.type == "key" {
+            guard let focus = current.focus, Self.sameElement(frame.focus, latest.focus, focus) else { return nil }
+            target = focus
+        } else {
+            guard let point = frame.position(action), let hit = element(at: point),
+                  bounds(hit)?.contains(point) == true else { return nil }
+            target = hit
+        }
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(target, &pid) == .success, pid == frame.frontmost,
+              !isProtected(target) else { return nil }
+        func attribute(_ key: String) -> CFTypeRef? {
+            var value: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(target, key as CFString, &value) == .success else { return nil }
+            return value
+        }
+        guard Self.sameElement(frame.window, latest.window, attribute(kAXWindowAttribute)),
+              let role = attribute(kAXRoleAttribute) as? String else { return nil }
+        let label = role == "AXButton" ? (attribute(kAXTitleAttribute) as? String
+            ?? attribute(kAXDescriptionAttribute) as? String ?? "") : ""
+        guard Self.routineControl(action, app: app, role: role, subrole: attribute(kAXSubroleAttribute) as? String,
+                                  label: label) else { return nil }
+        return .control(target)
+    }
+
     /// Accessibility-first click: press the element under the point without moving the pointer.
     /// Returns false when the element or action is not available, so the caller falls back.
-    private func axClick(_ action: AgentAction, at point: CGPoint) -> Bool {
+    private func axClick(_ action: AgentAction, at point: CGPoint, target: AXUIElement?) -> Bool {
         guard backgroundAX else { return false }
         let button = action.type == "click_ex" ? (action.button ?? "left") : "left"
         let count = action.type == "click_ex" ? (action.count ?? 1) : 1
-        guard button == "left", count == 1, (action.modifiers ?? []).isEmpty else { return false }
-        let system = AXUIElementCreateSystemWide()
-        var element: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
-              let element else { return false }
+        guard button == "left", count == 1, (action.modifiers ?? []).isEmpty,
+              let element = target ?? element(at: point) else { return false }
         var names: CFArray?
         guard AXUIElementCopyActionNames(element, &names) == .success,
               let actions = names as? [String], actions.contains(kAXPressAction as String) else { return false }
@@ -420,8 +493,15 @@ extension Desktop {
     }
 
     // The owner invokes this only after one explicit approval, never from a network callback alone.
-    func execute(_ action: AgentAction, from frame: DesktopFrame, relaxed: Bool = false) async throws {
+    func execute(_ action: AgentAction, from frame: DesktopFrame, relaxed: Bool = false,
+                 grant: LiveGrant? = nil) async throws {
         let latest = try checkInput(frame)
+        func checkedControl() throws -> AXUIElement? {
+            guard case .control(let original) = grant else { return nil }
+            guard case .control(let current) = liveGrant(action, from: frame), CFEqual(original, current)
+            else { throw DesktopFailure("目标已改变，请重新确认") }
+            return original
+        }
         if relaxed { try checkChainedState(frame) }
         let invalid = DesktopFailure("无法执行此操作")
         func verifyState() throws {
@@ -446,8 +526,9 @@ extension Desktop {
             guard let point = frame.position(action) else { throw invalid }
             try checkPoint(point)
             if backgroundAX {
+                let target = try checkedControl()
                 onPointerPress?()
-                let performed = axClick(action, at: point)
+                let performed = axClick(action, at: point, target: target)
                 onPointerRelease?()
                 if performed {
                     try await Task.sleep(for: .milliseconds(60))
@@ -461,6 +542,7 @@ extension Desktop {
             try await performClick(at: point, button: button, count: count, flags: flags) { held in
                 let current = try self.checkInput(frame, holding: held)
                 try self.checkTarget(frame, current, at: point)
+                _ = try checkedControl()
                 if relaxed && held.isEmpty { try self.checkChainedState(frame) }
             }
             if !modifiers.isEmpty { await Self.waitForModifierRelease() }
@@ -495,6 +577,7 @@ extension Desktop {
         case "type", "key", "hotkey":
             let check: () throws -> Void = {
                 if relaxed { try self.checkChainedState(frame) } else { try self.checkKeyboard(frame) }
+                _ = try checkedControl()
             }
             if Self.usesSystemKeyboardTap(action) {
                 try await Self.sendSystemChord(action, check: check) { code, flags, down in

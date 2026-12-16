@@ -71,6 +71,7 @@ private struct Command: View {
 
 struct Composer: View {
     static let size = CGSize(width: 240, height: 36)
+    static func width(for state: Companion) -> CGFloat { state.live ? 352 : size.width }
     @ObservedObject var state: Companion
     @FocusState private var focus: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -85,6 +86,11 @@ struct Composer: View {
     var body: some View {
         HStack(spacing: 3) {
             if state.live {
+                if state.mode == .confirm || state.active {
+                    Toggle("本次少确认", isOn: Binding(get: { state.fewerPrompts }, set: state.setFewerPrompts))
+                        .toggleStyle(.checkbox).controlSize(.small).font(.system(size: 11)).fixedSize()
+                        .help("允许移动、滚动和已识别的原生导航与编辑控件。发送、删除和未知目标仍需确认。")
+                }
                 Text(state.transcript.isEmpty ? (state.muted ? "麦克风已静音" :
                     (state.listening ? "Live · 正在听…" : "Live")) : state.transcript)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,7 +136,7 @@ struct Composer: View {
         }
         .font(.system(size: 13.5, weight: .medium))
         .padding(.leading, 14).padding(.trailing, 5)
-        .frame(width: Self.size.width, height: Self.size.height)
+        .frame(width: Self.width(for: state), height: Self.size.height)
         .background {
             ZStack {
                 if !reduceMotion {

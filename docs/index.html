@@ -3,127 +3,380 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Basalt Realtime：在 Mac 上边说边做的桌面助手。语音在本机转写，画面由你自己的 Basalt 视觉服务处理。">
-  <title>Basalt Realtime · 实时桌面助手</title>
-  <link rel="icon" href="assets/app-icon.png" type="image/png" sizes="128x128">
+  <meta name="description" content="AtomDive is an open-source real-time Mac agent. Run vision on your own GPU, keep audio on your Mac and replay matched Qwen4 desktop trials.">
+  <title>AtomDive · Self-hosted real-time Mac agent</title>
+  <link rel="icon" href="assets/app-icon.png" type="image/png" sizes="256x256">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="preload" href="assets/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/bench.css">
+  <script defer src="assets/qwen4-runs.js"></script>
+  <script defer src="assets/bench.js"></script>
   <script defer src="assets/site.js"></script>
 </head>
 <body>
   <main>
     <div class="hero">
       <header class="wrap">
-        <!-- Unmodified ASTA logo: https://github.com/thuasta/thuasta.org/blob/54c5f99a39380ca3ea9291c64aa7cf2932984157/static/img/logo.svg
-             CC BY-NC 4.0: https://creativecommons.org/licenses/by-nc/4.0/ -->
-        <a class="brand" href="https://github.com/thuasta" aria-label="ASTA · 清华大学自动化系学生科协">
-          <img width="42" height="42" alt="" src="assets/asta.svg" title="清华大学自动化系学生科协 · ASTA · CC BY-NC 4.0">ASTA
+        <a class="brand" href="https://github.com/thuasta" aria-label="ASTA">
+          <img width="36" height="36" alt="" src="assets/asta.svg">
+          <span>ASTA</span>
         </a>
-        <nav aria-label="项目">
-          <a href="#live">Live 示例</a>
-          <a href="#setup">安装</a>
-          <a href="https://github.com/thuasta/basalt-realtime/tree/lmh/realtime-live">
-            <img src="assets/github.svg" alt="" width="18" height="18">GitHub
+        <nav aria-label="主导航">
+          <a href="#live" data-i18n="nav_live">Live 实录</a>
+          <a href="#compare" data-i18n="nav_compare">实测</a>
+          <a href="#evidence" data-i18n="nav_evidence">原理</a>
+          <a href="#setup" data-i18n="nav_setup">安装</a>
+          <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">EN</button>
+          <a class="nav-github" href="https://github.com/thuasta/AtomDive">
+            <img src="assets/github.svg" alt="" width="17" height="17">GitHub
           </a>
         </nav>
       </header>
-      <div class="title">
-        <h1>Basalt Realtime</h1>
-        <p>在 Mac 上边说边做的桌面助手。<br>语音在本机转写，画面交给你自己的视觉模型。</p>
-        <a class="primary" href="#download"><img src="assets/download.svg" alt="" width="19" height="19">下载双端</a>
-      </div>
-      <div class="preview">
-        <img id="panel" src="assets/live-0.png" width="480" height="72" alt="Live 输入条：去邮箱">
-        <span id="caption">正在打开邮件</span>
+
+      <div class="hero-body wrap">
+        <div class="eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="hero_eyebrow">MIT 开源 · 基于 Basalt</span>
+        </div>
+        <h1><img width="66" height="66" alt="" src="assets/app-icon.png">AtomDive</h1>
+        <p class="subtitle" data-i18n="hero_sub">开源自托管的实时 Mac 桌面代理。<br><strong>话还没说完，邮件草稿已经打开了。</strong></p>
+        <div class="cta-row">
+          <a class="primary" href="#download">
+            <img src="assets/download.svg" alt="" width="18" height="18">
+            <span data-i18n="hero_download">下载双端</span>
+          </a>
+          <a class="secondary" href="https://github.com/thuasta/AtomDive">
+            <img src="assets/github.svg" alt="" width="18" height="18">
+            <span data-i18n="hero_github">查看源码</span>
+          </a>
+        </div>
+        <figure class="hero-stage" id="live">
+          <div class="live-player">
+            <video id="live-video" muted playsinline loop preload="metadata" poster="assets/live-mail-en.png"
+                   width="832" height="472" src="assets/live-mail-en.mp4" aria-describedby="hero-caption"></video>
+            <div class="transport">
+              <button id="live-play" type="button"><img src="assets/play.svg" alt=""></button>
+              <button id="live-sound" type="button"><img src="assets/volume-x.svg" alt=""></button>
+              <input id="live-seek" type="range" min="0" max="1" step="0.01" value="0">
+              <button id="live-restart" type="button"><img src="assets/rotate-ccw.svg" alt=""></button>
+              <button id="live-expand" type="button"><img src="assets/maximize.svg" alt=""></button>
+            </div>
+            <div class="moments" role="group">
+              <button type="button"><time></time><span data-i18n="moment_inbox">打开邮箱</span></button>
+              <button type="button"><time></time><span data-i18n="moment_draft">新建草稿</span></button>
+              <button type="button"><time></time><span data-i18n="moment_pause">首句说完</span></button>
+              <button type="button"><time></time><span data-i18n="moment_friday">写入周五</span></button>
+              <button type="button"><time></time><span data-i18n="moment_monday">改成周一</span></button>
+            </div>
+          </div>
+          <figcaption>
+            <span id="hero-caption" data-i18n="hero_caption">原速 · 合成语音，本机转写。测试邮箱模拟选人，未发送。</span>
+            <span class="live-files">
+              <a id="live-movie" href="assets/live-mail-en.mp4" download>MP4<img src="assets/download.svg" alt=""></a>
+              <a id="live-trace" href="assets/live-mail-en.jsonl" download>JSONL<img src="assets/download.svg" alt=""></a>
+            </span>
+          </figcaption>
+        </figure>
       </div>
     </div>
 
-    <section class="wrap live" id="live" aria-labelledby="example">
-      <div class="heading">
+    <section class="wrap benchmark" id="compare" aria-labelledby="compare-title">
+      <small>Qwen4-35B-A3B · NVFP4 · <span>RTX 5070 Ti · 300 W</span></small>
+      <h2 id="compare-title" data-i18n="cmp_title">目标换了位置，还会点到旧地方吗？</h2>
+      <p class="lead" data-i18n="cmp_intro">同一个模型、同一组时间表。计时从文字任务开始，到测试窗口收到最后一次正确点击为止。只测规划闭环，不含语音、人工批准或系统输入。</p>
+      <p class="finding" data-i18n="finding">同为 8 Hz，动态题中 AtomDive 完成 44/60，Freefall 开启重规划后从 3/60 提高到 14/60。静态题中 AtomDive 完成 95/96，Freefall 完成 89/96，后者在共同成功的 88 题中有 73 题更快。</p>
+      <div class="filters">
+        <label><span data-i18n="task">任务</span><select id="task"></select></label>
+        <fieldset id="policy"><legend class="sr-only" data-i18n="policy">Freefall 重规划策略</legend>
+          <label><input type="radio" name="policy" value="change" checked><span data-i18n="on_change">变化重规划</span></label>
+          <label><input type="radio" name="policy" value="freefall"><span>Local</span></label>
+        </fieldset>
+        <fieldset id="rates"><legend class="sr-only" data-i18n="rate">采样频率</legend>
+          <label><input type="radio" name="rate" value="default"><span data-i18n="rate_default">8 对 4 Hz</span></label>
+          <label><input type="radio" name="rate" value="1"><span>1 Hz</span></label>
+          <label><input type="radio" name="rate" value="4"><span>4 Hz</span></label>
+          <label><input type="radio" name="rate" value="8" checked><span>8 Hz</span></label>
+        </fieldset>
+      </div>
+      <p id="task-description"></p>
+      <div class="table-wrap">
+        <table id="scores">
+          <thead><tr>
+            <th data-i18n="planner">规划循环</th><th data-i18n="wins">成功率</th><th data-i18n="signal">采到 → 用于规划</th>
+            <th data-i18n="median">成功 P50</th><th data-i18n="p95">成功 P95</th>
+            <th data-i18n="paired">共同成功 P50</th><th data-i18n="stale">点旧位置</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="comparison-note" class="bench-note"></p>
+      <p class="bench-note" data-i18n="signal_note">按轮计数：采到关键画面 → 据此发起规划，含随后取消的请求。换位和下移只计新位置，接力要求三次齐全。</p>
+      <p class="bench-note" data-i18n="cmp_note">Freefall 对照保留原生观察器和等待逻辑，仅在它询问是否重规划时固定回答 1.0，Local 为 0.1，中断阈值为 0.6。两者均非完整语音产品。普通采集默认 4 Hz，Qwen Live 的 1 Hz 上限属于另一条语音路径。未测 Codex / DSH 原生 CUA。</p>
+      <div class="replay">
         <div>
-          <small>Live · 交互示例</small>
-          <h2 id="example">“去邮箱里给老师写封邮件”</h2>
+          <video id="film" muted playsinline preload="metadata" width="768" height="620" aria-labelledby="trial-title"></video>
+          <div class="transport">
+            <button id="play" type="button"><img src="assets/play.svg" alt=""></button>
+            <input id="seek" type="range" min="0" max="1" step="0.001" value="0">
+            <output id="clock"></output>
+            <button id="expand" type="button"><img src="assets/maximize.svg" alt=""></button>
+          </div>
         </div>
-        <div class="controls">
-          <button id="prev" aria-label="上一步" title="上一步" disabled><img src="assets/arrow-left.svg" alt=""></button>
-          <button id="next" aria-label="下一步" title="下一步"><img src="assets/arrow-right.svg" alt=""></button>
+        <div class="trace">
+          <div class="run-select">
+            <select id="trial"></select>
+            <button id="other" type="button"></button>
+            <button id="failure" type="button" data-i18n="next_fail">下一次失败</button>
+          </div>
+          <h3 id="trial-title" aria-live="polite"></h3>
+          <p id="capture"></p>
+          <ol id="timeline"></ol>
         </div>
       </div>
+      <div class="exports">
+        <a id="method" href="realtime-benchmark.md"><span data-i18n="method">测试方法和复现</span><img src="assets/arrow-up-right.svg" alt=""></a>
+        <a id="video-file" download>MP4<img src="assets/download.svg" alt=""></a>
+        <a id="trajectory" download>JSONL<img src="assets/download.svg" alt=""></a>
+        <a id="frames" download>JPEG · ZIP<img src="assets/download.svg" alt=""></a>
+      </div>
+    </section>
+
+    <section class="wrap pillars" aria-labelledby="pillars-title">
+      <div class="section-head">
+        <small data-i18n="pillars_kicker">为什么不同</small>
+        <h2 id="pillars-title" data-i18n="pillars_title">屏幕、语音和控制权</h2>
+      </div>
+      <div class="pillar-grid">
+        <article class="card">
+          <span class="tag">01</span>
+          <h3 data-i18n="p1_title">画面变了，重新判断</h3>
+          <p data-i18n="p1_desc">屏幕最高采集 8 fps。模型推理期间仍在收帧，画面变化可以打断解码。8 fps 不代表每秒执行八次操作。</p>
+        </article>
+        <article class="card">
+          <span class="tag">02</span>
+          <h3 data-i18n="p2_title">语音留在 Mac</h3>
+          <p data-i18n="p2_desc">Apple Speech 在本机转写。你的服务器会收到转写、所选屏幕和工具结果，画面可能含隐私信息。静音不会停止共享。</p>
+        </article>
+        <article class="card">
+          <span class="tag">03</span>
+          <h3 data-i18n="p3_title">随时接手</h3>
+          <p data-i18n="p3_desc">点击、拖动、滚轮或按键会撤销在途动作，单纯移动指针不会。1 秒内按两次 Esc 暂停共享。已发生的操作无法自动撤回。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="evidence" aria-labelledby="evidence-title">
+      <div class="wrap evidence-grid">
+        <div class="evidence-media">
+          <figure class="trace-frame">
+            <img src="assets/demo-loop.png" alt="AtomDive 8 fps 实时闭环四帧轨迹图：动作撤销、KV 复用、解码打断与点击落点" loading="lazy">
+            <figcaption data-i18n="ev_caption">真实 8 fps 合成目标测试轨迹（demo.py · Qwen4-35B-A3B）</figcaption>
+          </figure>
+        </div>
+        <div class="evidence-copy">
+          <small data-i18n="ev_kicker">实测闭环</small>
+          <h2 id="evidence-title" data-i18n="ev_title">一次决策循环中的四帧</h2>
+          <p class="lead" data-i18n="ev_lead">在这次合成任务中，目标先后出现在四个位置。引擎处理了一次迟到的回执和一次解码中的画面变化。</p>
+          <ol class="trace-list">
+            <li>
+              <strong data-i18n="ev1_t">01 · 过期动作立即撤销</strong>
+              <span data-i18n="ev1_d">Frame 1 目标移走后服务端即时下发 action.cancelled，迟到的完成回执自动丢弃。</span>
+            </li>
+            <li>
+              <strong data-i18n="ev2_t">02 · KV Prefix 持续复用</strong>
+              <span data-i18n="ev2_d">第 5 帧复用 624 个 token。第 11 帧的 1476 个输入 token 中，1227 个来自缓存。</span>
+            </li>
+            <li>
+              <strong data-i18n="ev3_t">03 · 解码中途打断</strong>
+              <span data-i18n="ev3_d">第 8 帧的首段输出到达后，目标再次换位。引擎取消了这次生成，没有发出点击指令。</span>
+            </li>
+            <li>
+              <strong data-i18n="ev4_t">04 · 检查最后一次落点</strong>
+              <span data-i18n="ev4_d">第 11 帧的指令坐标 (767, 250) 映射为像素 (392, 80)，正好命中目标中心。图中的圆圈是事后标记。</span>
+            </li>
+          </ol>
+          <a class="subtle-link" href="assets/loop-trace.jsonl" download>demo.py · JSONL <img src="assets/download.svg" alt=""></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap live" id="live-client" aria-labelledby="example">
+      <div class="heading">
+        <div>
+          <small data-i18n="live_kicker">Mac 客户端 · Live 输入条示意</small>
+          <h2 id="example" data-i18n="live_title">先开草稿，再问是哪位老师</h2>
+          <p class="live-note" data-i18n="live_note">Live 默认逐项确认；源码版可选「本次少确认」，仅放行部分导航和编辑。发送、删除仍需确认，暂停即复位。</p>
+          <a class="subtle-link" href="#live" data-i18n="live_back">回看边说边写的邮件实录 ↑</a>
+        </div>
+        <div class="controls">
+          <button id="prev" type="button" aria-label="上一步" title="上一步" disabled><img src="assets/arrow-left.svg" alt=""></button>
+          <button id="next" type="button" aria-label="下一步" title="下一步"><img src="assets/arrow-right.svg" alt=""></button>
+        </div>
+      </div>
+
+      <div class="live-stage">
+        <img id="panel" src="assets/live-0.png" width="480" height="72" alt="Live 输入条：去邮箱">
+        <span id="caption" class="pill-caption">正在打开邮件</span>
+      </div>
+
       <div class="steps" role="group" aria-label="语音片段">
-        <button aria-pressed="true" data-caption="正在打开邮件">
-          <span>01</span><strong>去邮箱</strong>
-          <span>听到明确的打开指令，先切到邮件。</span>
+        <button type="button" aria-pressed="true" data-caption-zh="正在打开邮件" data-caption-en="Opening Mail">
+          <span>01</span>
+          <strong data-i18n="s1_t">去邮箱</strong>
+          <span data-i18n="s1_d">听到明确的打开指令，通过原生 open_app 先切到邮件。</span>
         </button>
-        <button aria-pressed="false" data-caption="准备草稿 · 请确认收件人">
-          <span>02</span><strong>给老师写封邮件</strong>
-          <span>接着打开空白草稿，询问是哪位老师。</span>
+        <button type="button" aria-pressed="false" data-caption-zh="准备草稿 · 请确认收件人" data-caption-en="Draft ready · Confirm recipient">
+          <span>02</span>
+          <strong data-i18n="s2_t">给老师写封邮件</strong>
+          <span data-i18n="s2_d">打开空白草稿并主动停住，询问是哪位老师，不替你盲猜。</span>
         </button>
-        <button aria-pressed="false" data-caption="查找李老师 · 等待选择">
-          <span>03</span><strong>李老师，下周答疑时间</strong>
-          <span>在本机查找联系人。你选择地址，逐步确认输入和发送。</span>
+        <button type="button" aria-pressed="false" data-caption-zh="查找李老师 · 等待选择" data-caption-en="Searching Prof. Li · Waiting for pick">
+          <span>03</span>
+          <strong data-i18n="s3_t">李老师，下周答疑时间</strong>
+          <span data-i18n="s3_d">在本机检索联系人。由你选定地址，发送前再确认。</span>
         </button>
       </div>
       <output id="feedback" class="sr-only" aria-live="polite"></output>
     </section>
 
+    <section class="band">
+      <div class="wrap evidence-grid">
+        <video width="544" height="420" muted playsinline controls preload="none" poster="assets/practice.png" src="assets/practice.mp4" aria-labelledby="practice-title"></video>
+        <div>
+          <small data-i18n="practice_kicker">客户端实录 · 6.3 秒</small>
+          <h2 id="practice-title" data-i18n="practice_title">先试试红色按钮</h2>
+          <p class="lead" data-i18n="practice_body">在菜单栏中选择「红色按钮演示」。目标和点击由客户端模拟，模型推理来自你的 GPU。不需屏幕录制、麦克风或辅助功能权限。上面的四帧轨迹来自另一次运行。</p>
+        </div>
+      </div>
+    </section>
+
     <section id="download" aria-labelledby="get">
       <div class="wrap">
         <div class="heading">
-          <div><small>v0.8.0-rt.1</small><h2 id="get">下载 Basalt Realtime</h2></div>
-          <a href="https://github.com/thuasta/basalt-realtime/releases/tag/v0.8.0-rt.1">发行说明<img src="assets/arrow-up-right.svg" alt=""></a>
+          <div>
+            <small>v0.8.0-rt.1 · Built on Basalt</small>
+            <h2 id="get" data-i18n="dl_title">下载 AtomDive</h2>
+          </div>
+          <a href="https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1">
+            <span data-i18n="dl_notes">发行说明</span>
+            <img src="assets/arrow-up-right.svg" alt="">
+          </a>
         </div>
+
+        <div class="req-banner" data-i18n="dl_notice">
+          两端均为 v0.8.0-rt.1。Mac 客户端使用本地签名，未经 Apple 公证，请先核对 SHA256。局域网配对直连和「本次少确认」需从当前源码构建。
+        </div>
+
         <div class="build">
           <img src="assets/monitor.svg" alt="">
-          <div><h3>macOS 客户端</h3><p>Apple 芯片 · macOS 26+ · 本地签名，未经公证</p></div>
-          <a href="https://github.com/thuasta/basalt-realtime/releases/download/v0.8.0-rt.1/Basalt-Realtime-v0.8.0-rt.1-macos-arm64.zip">
-            <img src="assets/download.svg" alt="">下载 ZIP
+          <div>
+            <h3 data-i18n="dl_mac_t">macOS 客户端</h3>
+            <p data-i18n="dl_mac_d">Apple 芯片 · macOS 26+ · 本地签名，未经公证</p>
+          </div>
+          <a href="https://github.com/thuasta/AtomDive/releases/download/v0.8.0-rt.1/Basalt-Realtime-v0.8.0-rt.1-macos-arm64.zip">
+            <img src="assets/download.svg" alt=""><span data-i18n="dl_zip">下载 ZIP</span>
           </a>
         </div>
         <div class="build">
           <img src="assets/server.svg" alt="">
-          <div><h3>Linux 服务端</h3><p>x64 · NVIDIA Blackwell · CUDA 13 · 模型另备</p></div>
-          <a href="https://github.com/thuasta/basalt-realtime/releases/download/v0.8.0-rt.1/basalt-v0.8.0-rt.1-linux-x64.tar.gz">
-            <img src="assets/download.svg" alt="">下载 TAR.GZ
+          <div>
+            <h3 data-i18n="dl_srv_t">Linux 服务端</h3>
+            <p data-i18n="dl_srv_d">x64 · NVIDIA Blackwell · CUDA 13 · 视觉模型另备</p>
+          </div>
+          <a href="https://github.com/thuasta/AtomDive/releases/download/v0.8.0-rt.1/basalt-v0.8.0-rt.1-linux-x64.tar.gz">
+            <img src="assets/download.svg" alt=""><span data-i18n="dl_tar">下载 TAR.GZ</span>
           </a>
         </div>
-        <a class="checksum" href="https://github.com/thuasta/basalt-realtime/releases/download/v0.8.0-rt.1/SHA256SUMS">SHA256SUMS<img alt="" src="assets/download.svg"></a>
+        <a class="checksum" href="https://github.com/thuasta/AtomDive/releases/download/v0.8.0-rt.1/SHA256SUMS">
+          SHA256SUMS<img alt="" src="assets/download.svg">
+        </a>
       </div>
     </section>
 
     <section class="wrap setup" id="setup" aria-labelledby="install">
       <div>
-        <small>快速开始</small>
-        <h2 id="install">连接你的模型</h2>
-        <a href="https://github.com/thuasta/basalt-realtime/blob/lmh/realtime-live/docs/realtime.md">服务端文档<img src="assets/arrow-up-right.svg" alt=""></a>
-        <a href="https://github.com/thuasta/basalt-realtime/blob/lmh/realtime-live/docs/realtime-desktop.md">Live 与权限<img src="assets/arrow-up-right.svg" alt=""></a>
+        <small data-i18n="setup_kicker">快速开始</small>
+        <h2 id="install" data-i18n="setup_title">连接你的私有模型</h2>
+        <a href="realtime.md">
+          <span data-i18n="doc_srv">服务端协议与文档</span><img src="assets/arrow-up-right.svg" alt="">
+        </a>
+        <a href="realtime-desktop.md">
+          <span data-i18n="doc_live">Live 与权限说明</span><img src="assets/arrow-up-right.svg" alt="">
+        </a>
       </div>
       <div class="instructions">
-        <h3>1. 启动 Linux 视觉服务</h3>
-        <p>校验并解压服务端，在解压目录中运行。先安装 uv 和 CUDA 13，确保能加载 cuBLAS。将 MODEL.basalt 换成带视觉投影器的模型路径。</p>
+        <h3 data-i18n="st1_t">1. 启动 Linux 视觉服务</h3>
+        <p data-i18n="st1_d">校验并解压服务端，安装 uv 和 CUDA 13（确保可加载 cuBLAS），将 MODEL.basalt 替换为带视觉投影器的模型路径。</p>
         <div class="command">
           <pre><code>uv sync --frozen --python 3.12
 uv pip install --python .venv/bin/python -r serve/realtime/requirements.txt
 .venv/bin/python -m serve.server --engine-bin bin/basalt \
   --model MODEL.basalt --alias Qwen4-35B-A3B --vision dynamic \
   --host 127.0.0.1 --port 8080 --max-running 2 --realtime</code></pre>
-          <button aria-label="复制启动命令" title="复制启动命令"><img src="assets/copy.svg" alt=""></button>
+          <button type="button" aria-label="复制启动命令" title="复制启动命令"><img src="assets/copy.svg" alt=""></button>
         </div>
-        <h3>2. 在 Mac 上建立连接</h3>
-        <p>把 user@gpu-host 换成自己的 SSH 目标。终端保持连接，服务端无需开放公网端口。</p>
-        <div class="command">
-          <pre><code>ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@gpu-host</code></pre>
-          <button aria-label="复制转发命令" title="复制转发命令"><img src="assets/copy.svg" alt=""></button>
+
+        <h3 data-i18n="st2_t">2. 选择一种连接方式</h3>
+        <details open>
+          <summary data-i18n="local_t">本机端口 · 适用下载版</summary>
+          <p data-i18n="local_d">已有本机端口可直接使用。也可在 Mac 上把 user@gpu-host 替换为你的主机，保持 SSH 转发。</p>
+          <div class="command">
+            <pre><code>ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@gpu-host</code></pre>
+            <button type="button"><img src="assets/copy.svg" alt=""></button>
+          </div>
+        </details>
+        <details>
+          <summary data-i18n="pair_t">配对直连 · 当前源码版，无需 SSH</summary>
+          <p data-i18n="pair_d">两端均从源码构建。在 GPU 主机另开终端，将 GPU_PRIVATE_IP 换成局域网或 VPN 私有地址。仅向可信设备开放 8443。把整行 ad1 粘贴到 Mac 的配对直连设置，这是可重复使用的密钥，请勿公开。</p>
+          <div class="command">
+            <pre><code>.venv/bin/python -m serve.realtime.pair --host GPU_PRIVATE_IP</code></pre>
+            <button type="button"><img src="assets/copy.svg" alt=""></button>
+          </div>
+        </details>
+
+        <div class="callout-box">
+          <h3 data-i18n="st3_t">3. 零权限先跑「红色按钮演示」</h3>
+          <p data-i18n="st3_d1">校验 ZIP 并解压打开客户端后，先从菜单栏选择「红色按钮演示」。它仅使用合成画面验证完整推理、KV 复用与撤销链路，不会申请屏幕录制或操作真实桌面。</p>
+          <p data-i18n="st3_d2">确认链路通畅后，再点击输入条右侧波形图标进入 Live 并确认共享范围。静音不会结束屏幕共享。</p>
         </div>
-        <h3>3. 先试试红色按钮</h3>
-        <p>校验 ZIP 并解压，打开 Basalt Realtime。从菜单栏选择「红色按钮演示」，在合成画面里验证推理和撤销。演示不会操作真实桌面。</p>
-        <p>使用 Live 时，点输入条右侧的波形图标，确认共享范围。模型会看到所选画面和转写，静音不会结束屏幕共享。</p>
+      </div>
+    </section>
+
+    <section class="wrap faq" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <small>FAQ</small>
+        <h2 id="faq-title" data-i18n="faq_title">边界与常见疑问</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary data-i18n="q1">为什么高帧率视频或游戏画面下动作会变慢？</summary>
+          <p data-i18n="a1">高频采样可以更早发现变化，但新画面也可能打断旧解码。捕获、推理和点击是三个不同的时钟。短暂的提示即使被拍到，也可能来不及点中。</p>
+        </details>
+        <details>
+          <summary data-i18n="q2">为什么当前强依赖 NVIDIA Blackwell 和 macOS 26+？</summary>
+          <p data-i18n="a2">当前服务端使用 Basalt 的 Blackwell 推理内核；客户端使用 macOS 26 原生玻璃材质和 Apple Speech 本机转写。</p>
+        </details>
+        <details>
+          <summary data-i18n="q3">AtomDive 和上游 Basalt 是什么关系？</summary>
+          <p data-i18n="a3">AtomDive 基于开源推理引擎 Basalt v0.8.0 扩展了实时视频事件协议、人机共享控制与原生 Swift/Metal macOS 客户端，整体遵循 MIT 协议开源。</p>
+        </details>
       </div>
     </section>
   </main>
+
   <footer class="wrap">
-    <span>Basalt Realtime</span>
-    <a href="https://github.com/jesdga95/basalt/releases/tag/v0.8.0">Basalt v0.8.0</a>
-    <a href="https://github.com/thuasta/basalt-realtime/blob/lmh/realtime-live/LICENSE">MIT</a>
+    <div class="foot-brand">
+      <img width="22" height="22" alt="" src="assets/app-icon.png">
+      <strong>AtomDive</strong>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/jesdga95/basalt/releases/tag/v0.8.0">Built on Basalt v0.8.0</a>
+      <a href="https://github.com/thuasta" title="清华大学自动化系学生科协 · ASTA · CC BY-NC 4.0">
+        <img width="18" height="18" alt="" src="assets/asta.svg">ASTA
+      </a>
+      <a href="https://github.com/thuasta/AtomDive/blob/main/LICENSE">MIT</a>
+    </div>
   </footer>
 </body>
 </html>

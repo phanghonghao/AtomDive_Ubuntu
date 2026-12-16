@@ -7,13 +7,23 @@ enum Artwork {
 
     static let mark: NSImage = {
         let image = NSImage(size: NSSize(width: 17, height: 17), flipped: false) { _ in
-            NSColor.black.setFill()
-            let heights: [CGFloat] = [5, 10, 15, 9, 4]
-            for (index, height) in heights.enumerated() {
-                let x = 1.5 + CGFloat(index) * 3
-                let rect = NSRect(x: x, y: (17 - height) / 2, width: 2, height: height)
-                NSBezierPath(roundedRect: rect, xRadius: 0.75, yRadius: 0.75).fill()
-            }
+            NSColor.black.set()
+            let ring = NSBezierPath()
+            ring.appendArc(withCenter: NSPoint(x: 8.5, y: 7.75), radius: 6.5,
+                           startAngle: 111, endAngle: 69, clockwise: false)
+            ring.lineWidth = 1.65
+            ring.lineCapStyle = .round
+            ring.stroke()
+            let arrow = NSBezierPath()
+            arrow.move(to: NSPoint(x: 8, y: 16.5))
+            arrow.line(to: NSPoint(x: 7.4, y: 9))
+            arrow.line(to: NSPoint(x: 5.5, y: 9.6))
+            arrow.line(to: NSPoint(x: 8.5, y: 5))
+            arrow.line(to: NSPoint(x: 11.5, y: 9.6))
+            arrow.line(to: NSPoint(x: 9.6, y: 9))
+            arrow.line(to: NSPoint(x: 9, y: 16.5))
+            arrow.close()
+            arrow.fill()
             return true
         }
         image.isTemplate = true

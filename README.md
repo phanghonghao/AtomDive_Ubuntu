@@ -1,17 +1,20 @@
-# Basalt Realtime
+# AtomDive · Basalt Realtime
 
 A macOS client for a self-hosted Basalt vision server. Speak while sharing a display, or type a task.
 Live can open Mail during “去邮箱”, prepare a blank draft as you continue and ask which teacher you mean.
 It uses on-device speech recognition, not an audio model. Live never enables blanket input approval.
 
-[Project page](https://thuasta.github.io/basalt-realtime/) ·
-[Paired releases and checksums](https://github.com/thuasta/basalt-realtime/releases/tag/v0.8.0-rt.1) ·
+[Project page](https://thuasta.github.io/AtomDive/) ·
+[Live email recordings and traces](docs/realtime-desktop.md#live-recordings) ·
+[Qwen4 window benchmark and recordings](docs/realtime-benchmark.md) ·
+[Paired releases and checksums](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1) ·
 [Setup and wire protocol](docs/realtime.md) · [Desktop and Live](docs/realtime-desktop.md)
 
 1. **Linux x64, NVIDIA Blackwell:** unpack the `-rt.1` server and follow [Start the server](docs/realtime.md#start-the-server).
    The archive pairs the upstream Basalt v0.8.0 executables with this fork's Python service. Bring a vision model and CUDA 13.
 2. **Apple silicon, macOS 26+:** verify the ZIP against `SHA256SUMS`, unzip and open Basalt Realtime.
-   The build is ad hoc signed, not notarized. For a remote GPU, run `ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@gpu-host` on the Mac.
+   The build is ad hoc signed, not notarized. [Connect over LAN/VPN or a local port](docs/realtime.md#connect-the-mac).
+   Direct pairing and session-only Live approvals require the current source builds, not `-rt.1`.
 3. **Verify before sharing:** choose the red-button demo from the menu bar. It uses synthetic images only.
    The waveform control opens the Live confirmation. Review the display, microphone and proposed input before allowing them.
 

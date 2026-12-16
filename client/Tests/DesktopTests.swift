@@ -768,6 +768,25 @@ struct DesktopTests {
     }
 
     @MainActor static func main() async throws {
+        func routine(_ action: AgentAction, role: String = "AXTextField", subrole: String? = nil,
+                     label: String = "", app: String = "com.apple.mail") -> Bool {
+            Desktop.routineControl(action, app: app, role: role, subrole: subrole, label: label)
+        }
+        let simpleClick = AgentAction(type: "click", x: 50, y: 50)
+        let write = AgentAction(type: "type", text: "Draft")
+        precondition(routine(write) && routine(write, role: "AXTextArea", app: "com.apple.Notes"))
+        precondition(routine(simpleClick, role: "AXButton", label: "新建邮件"))
+        precondition(routine(AgentAction(type: "key", key: "Tab")))
+        for label in ["发送", "Delete", "Search and send", "确认", "Submit", ""] {
+            precondition(!routine(simpleClick, role: "AXButton", label: label))
+        }
+        precondition(!routine(write, subrole: "AXSecureTextField") && !routine(write, app: "com.apple.Terminal"))
+        precondition(!routine(AgentAction(type: "type", text: "Draft\n")))
+        precondition(!routine(AgentAction(type: "key", key: "Enter")))
+        precondition(!routine(AgentAction(type: "hotkey", key: "d", modifiers: ["cmd", "shift"])))
+        precondition(!routine(AgentAction(type: "click_ex", x: 50, y: 50, button: "right", count: 1, modifiers: [])))
+        precondition(!routine(AgentAction(type: "confirm", x: 50, y: 50, ms: 500)))
+        precondition(!routine(simpleClick, role: "AXLink"))
         displays()
         actions()
         inspection()

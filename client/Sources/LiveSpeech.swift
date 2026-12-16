@@ -57,7 +57,8 @@ struct LiveSpeech {
                 // Keep the same contact through "给老师", "给老师，写" and "给老师写封邮件".
                 if let match = zh.firstMatch(of: #/(?:给|向)([^，。！？,、；;写]{1,16}?)(?:[，。！？,、；;]*(?:写|起草|新建|草拟)|$)/#) {
                     recipient = String(match.1)
-                } else if let match = normalized.firstMatch(of: #/(?:e-?mail|mail) to (?:my |the )?([a-z'-]+(?: [a-z'-]+)?)/#) {
+                } else if let match = normalized.firstMatch(of: #/(?:e-?mail|mail) to (?:my |the )?([a-z'-]+(?: (?!(?:asking|about)\b)[a-z'-]+)?)/#) {
+                    // Partial speech can omit the comma in "my professor, asking ...".
                     recipient = String(match.1)
                 }
             }
@@ -127,6 +128,10 @@ struct LiveSpeech {
         if action.type == "mail_draft" { return intent.draft && !prepared.contains(action.type) }
         guard action.type == "open_app", let name = action.name, Self.apps[name] != nil else { return false }
         return name == intent.app && !prepared.contains(name)
+    }
+
+    func permitsRoutine(revision: Int, utterance: String) -> Bool {
+        self.revision == revision && final && utterance.isEmpty
     }
 
     static func singleStep(_ action: AgentAction) -> Bool {

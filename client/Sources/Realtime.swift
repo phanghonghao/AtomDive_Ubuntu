@@ -74,7 +74,10 @@ private final class LocalPeer {
             process.executableURL = directory.appendingPathComponent(".venv/bin/python")
             args = ["-B", "-u", "-m", "client.bridge.peer"]
         }
-        args += [url.path == "/v1/realtime" ? "--server-port" : "--port", String(url.port!), "--model", model]
+        let credential = url.scheme == "wss" ? try Pairing.credential(for: url) : nil
+        if credential != nil { args.append("--paired") }
+        else { args += [url.path == "/v1/realtime" ? "--server-port" : "--port", String(url.port!)] }
+        args += ["--model", model]
         if remember { args.append("--remember") }
         if voice { args.append("--voice") }
         if reserved { args.append("--reserve") }
@@ -88,6 +91,10 @@ private final class LocalPeer {
             throw POSIXError(.EPIPE)
         }
         try process.run()
+        if let credential {
+            do { try input.fileHandleForWriting.write(contentsOf: credential) }
+            catch { process.terminate(); throw error }
+        }
     }
 
     func write(_ fields: [String: Any], data: Data? = nil, completion: @escaping @MainActor (Bool) -> Void) {
@@ -187,11 +194,12 @@ final class Realtime {
     }
 
     private func launch(url: URL, remember: Bool, voice: Bool = false, reserved: Bool = false) {
-        guard url.scheme == "http", url.user == nil, url.password == nil, url.host == "127.0.0.1",
-              ["/realtime/sd", "/v1/realtime"].contains(url.path), let port = url.port, (1...65535).contains(port),
+        let local = url.scheme == "http" && url.host == "127.0.0.1" && ["/realtime/sd", "/v1/realtime"].contains(url.path)
+        let paired = !voice && url.scheme == "wss" && url.path == "/v1/realtime"
+        guard local || paired, url.user == nil, url.password == nil, let port = url.port, (1...65535).contains(port),
               let model = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
                 .first(where: { $0.name == "model" })?.value, (1...256).contains(model.utf8.count) else {
-            if !reserved { fail("请检查本机 WebRTC 端口和模型名称。") }
+            if !reserved { fail("请检查连接设置和模型名称。") }
             return
         }
         do {

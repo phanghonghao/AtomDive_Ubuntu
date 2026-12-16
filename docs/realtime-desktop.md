@@ -1,7 +1,7 @@
 # Desktop and Live
 
 Start the [Realtime server](realtime.md#start-the-server) and use the matching
-[macOS ZIP](https://github.com/thuasta/basalt-realtime/releases/tag/v0.8.0-rt.1).
+[macOS ZIP](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1).
 The app requires Apple silicon and macOS 26 or later. It is ad hoc signed, not notarized.
 Verify the checksum before opening. A source build is also possible (see below).
 
@@ -10,7 +10,9 @@ Verify the checksum before opening. A source build is also possible (see below).
 The app runs in the menu bar. Use **检查引擎连接** to check a real session or **红色按钮演示**
 for synthetic targets, cancellation and two simulated clicks. Neither needs desktop input.
 The app bundles its Python peer. It exchanges frames over local WebRTC with its own loopback
-relay, which uses WebSocket to the configured Basalt port. A single SSH TCP forward works.
+relay, which uses WebSocket to the configured Basalt port. [Choose a paired LAN/VPN
+connection or a local port](realtime.md#connect-the-mac). Pairing and **本次少确认**
+are source-build features, not in the `-rt.1` download.
 The [standalone adapter](../client/bridge/README.md) is optional, not a prerequisite for Live.
 
 - Type a goal or use the microphone for one-shot dictation. Confirm the display before sharing.
@@ -25,7 +27,9 @@ The [standalone adapter](../client/bridge/README.md) is optional, not a prerequi
   Contact search results stay in the picker; selecting one adds the address to the task.
   Ordinary task history is opt-in. Live does not read or persist this profile.
 - The menu shows actual assigned shortcuts (preferred: Option-Space to toggle, Option-period to stop and hide).
-  Manual input invalidates outstanding work. The ordinary-task **全部允许** setting persists;
+  Detected clicks, drags, scrolling and keyboard input invalidate outstanding work; pointer
+  motion alone does not. Two detected Esc presses within one second pause sharing.
+  The ordinary-task **全部允许** setting persists;
   leave it off on sensitive screens. Expired proposals are not executed. A cancelled action
   cannot roll back a side effect that has already happened.
 
@@ -39,7 +43,7 @@ to the GPU, and this is not a native duplex speech model.
 | --- | --- |
 | 去邮箱 | A stable launch request can open Mail before the utterance ends. Mentioning an address alone is not a launch request. |
 | 去邮箱里给老师写封邮件 | Keep Mail open. Request a blank Mail draft and offer a local recipient lookup; do not guess which teacher. |
-| 李老师 | Continue the request with the clarification. An address is added when selected. Typing, clicking and sending each require approval. |
+| 李老师 | Continue the request with the clarification. An address is added when selected. Sending still requires approval. |
 
 After `session.created` use a single `session.update`, then send revisions on the same
 connection alongside desktop frames. Example messages in order:
@@ -61,9 +65,45 @@ While partial, the model may inspect or wait. Only explicit local intent can pre
 Mail, Notes, Safari, Calendar, Reminders, Contacts or Finder, or request `mail_draft`
 (blank `mailto:` in Mail). The client rechecks that intent and deduplicates completed preparations.
 Clarifications preserve progress; a correction or takeover revokes stale work. A spoken stop
-pauses the session. After final speech the app still requires individual approval for input,
+pauses the session. After final speech the app asks for individual input approval by default,
 disallows `seq` and rejects control characters in `type`. `live.done` ends one turn and leaves
 capture active for the next request until the user pauses or stops.
+
+**本次少确认** is opt-in for one Live session. Once speech is final, it covers pointer
+motion, scrolling, and a limited set of recognized native navigation and editing controls.
+Examples include the Mail compose button and a focused Notes text area. The client rechecks
+the speech revision and control identity before acting. Sending, deleting, unknown controls
+and shortcuts are not granted by this switch. Pause, error and stop clear it. It does not
+inherit or change the ordinary-task auto-approval setting.
+
+### Live recordings
+
+The [homepage player](index.html#live) follows two separate 1× recordings. Times below
+are seconds from recording start, **not** latency estimates for Mail.app.
+
+| Run | Inbox opens | Blank draft | First sentence ends | Friday in body | Correction (`input.nack`) | Monday in same draft |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [English](assets/live-mail-en.mp4) · [JSONL](assets/live-mail-en.jsonl) | 1.463 | 2.513 | ~6.89 | 12.306 | 15.188 | 19.317 |
+| [中文](assets/live-mail-zh.mp4) · [JSONL](assets/live-mail-zh.jsonl) | 1.963 | 3.416 | ~7.22 | 12.651 | 15.456 | 20.261 |
+
+The recorder feeds Kokoro v1.0 speech in real time to Apple `DictationTranscriber` on
+the Mac, in 40 ms chunks. The same synthetic source is audible in the MP4. The waveform
+shows input level, and the text shows changing recognition results. The first pause is
+measured in the audio (silence below −42 dB for at least 350 ms), **before** the
+first `asr` event with `final: true`.
+
+Check `fixture.open_app` and `fixture.mail_draft`: both have `final: false` and occur
+before that pause. Match their IDs to `action.created` and `action.acknowledged`.
+`LiveSpeech` recognizes the preparation intent; these two actions do not wait for a model
+to write the message. The recorder uses the Realtime connection and Qwen4-35B-A3B
+for the body. After clarification, compare the two `fixture.type` events around
+`input.nack`. The first edit had already finished when the correction arrived. This
+shows a change to an existing draft, not a decode interrupted mid-generation.
+
+This is an isolated mailbox, not the shipping app operating Mail.app. The recorder
+simulates contact selection and accepts only test-window actions, including selecting
+the focused body and replacing it in memory. It does not exercise the microphone,
+Contacts, OS input or approval UI. No email is sent.
 
 ## Build the app
 

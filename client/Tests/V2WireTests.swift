@@ -2,7 +2,7 @@ import Foundation
 
 // Wire-level v2 coverage without a live peer.
 // xcrun swiftc -swift-version 5 -target arm64-apple-macosx26.0 -parse-as-library \
-//   client/Sources/Action.swift client/Sources/Realtime.swift client/Tests/V2WireTests.swift -o /tmp/v2wiretests
+//   client/Sources/{Action,Pairing,Realtime}.swift client/Tests/V2WireTests.swift -o /tmp/v2wiretests
 @main
 struct V2WireTests {
     static func decode(_ json: String) throws -> WireEvent {
@@ -10,6 +10,17 @@ struct V2WireTests {
     }
 
     static func main() throws {
+        let hex = String(repeating: "a", count: 64)
+        let code = "ad1 192.168.1.3 8443 \(hex) \(hex)"
+        let pair = try Pairing(code)
+        precondition(pair.authority == "192.168.1.3:8443")
+        for address in ["8.8.8.8", "0.0.0.0", "::", "fe80::1", "172.32.1.2", "100.63.0.2"] {
+            precondition((try? Pairing("ad1 \(address) 8443 \(hex) \(hex)")) == nil)
+        }
+        for invalid in [code + " x", String(code.dropLast()), code.replacingOccurrences(of: "8443", with: "0"),
+                        code.replacingOccurrences(of: "192.168.1.3", with: "user@example.net")] {
+            precondition((try? Pairing(invalid)) == nil)
+        }
         // agent.waiting.wait_ms drives the delayed desktop.refresh() in Companion.
         let waiting = try decode(#"{"type":"agent.waiting","frame_id":4,"needs_refresh":true,"wait_ms":1200}"#)
         precondition(waiting.waitMS == 1200 && waiting.needsRefresh == true && waiting.frameID == 4)

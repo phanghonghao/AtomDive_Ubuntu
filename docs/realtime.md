@@ -31,14 +31,39 @@ Omit `--realtime` at startup to disable both routes. No separate model server is
 The routes use the existing API listener, require a loopback peer, check the server's
 authorization policy and validate `Origin` when supplied. If an API key is configured,
 send `Authorization: Bearer KEY` on the upgrade or offer. Keep the listener private.
-The sample clients and the macOS app assume a trusted loopback server without an API key.
-For a remote server use SSH forwarding, not a public bind. On the Mac:
+
+## Connect the Mac
+
+The sample clients and Mac relay expect a trusted loopback upstream without an API key.
+Keep that API on `127.0.0.1` for either connection method.
+
+**Paired LAN or VPN (current sources).** Install the current Realtime dependencies on
+the GPU host. In a second interactive terminal, replace `GPU_PRIVATE_IP` with its specific
+private address and leave the listener running:
+
+```sh
+.venv/bin/python -m serve.realtime.pair --host GPU_PRIVATE_IP
+```
+
+In the Mac app, open **连接、快捷键与指令… → 配对直连（局域网 / VPN）** and paste the
+whole `ad1` line. It contains a **reusable secret**, not a one-time code. Share it privately.
+The Mac pins the TLS certificate and stores the credential in Keychain. Only the authenticated
+Realtime WebSocket is forwarded, not chat, HTTP or WebRTC endpoints. Default ports are
+8443 (private listener) and 8080 (loopback upstream). Restrict 8443 to trusted peers.
+
+For an unattended listener, run the same command with `--print-code` privately to retrieve
+the code without starting another listener. Saving local-port mode forgets the pairing on
+that Mac. To revoke all codes, stop the listener, remove its `token` file under
+`~/.local/share/basalt-realtime/pair/`, restart it and pair trusted Macs again.
+
+**Local port (including `v0.8.0-rt.1`).** A private tunnel is optional with the new build.
+For SSH forwarding, run on the Mac:
 
 ```sh
 ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@gpu-host
 ```
 
-Use the same alias and forwarded port in the menu bar settings. The connection check
+Use the same alias and, for local mode, the forwarded port in the menu bar settings. The connection check
 opens a real session; an HTTP response from `/v1/models` alone is insufficient.
 
 ## Try it without controlling a desktop

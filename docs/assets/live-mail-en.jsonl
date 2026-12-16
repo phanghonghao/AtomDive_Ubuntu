@@ -1,0 +1,161 @@
+{"input":"Kokoro v1.0","language":"en","model":"Qwen4-35B-A3B","ms":21,"recognizer":"DictationTranscriber","sink":"isolated test mailbox","type":"session"}
+{"final":false,"ms":1063,"text":"Open","type":"asr"}
+{"final":false,"ms":1283,"revision":1,"text":"Open","type":"input.speech"}
+{"ms":1298,"revision":1,"type":"live.updated"}
+{"final":false,"ms":1317,"text":"Open mail","type":"asr"}
+{"final":false,"ms":1347,"text":"Open Mail","type":"asr"}
+{"final":false,"ms":1348,"prepare":"Mail","revision":2,"text":"Open Mail","type":"input.speech"}
+{"ms":1361,"revision":2,"type":"live.updated"}
+{"frame":9,"ms":1400,"prompt":2008,"reused":0,"type":"inference.done"}
+{"action":{"name":"Mail","type":"open_app"},"frame":10,"id":"d0f4b5f829844f0184e91029ce631813","ms":1459,"revision":2,"type":"action.created"}
+{"id":"d0f4b5f829844f0184e91029ce631813","ms":1463,"status":"started","type":"action.acknowledged"}
+{"body":"","final":false,"id":"d0f4b5f829844f0184e91029ce631813","ms":1463,"revision":2,"type":"fixture.open_app"}
+{"id":"d0f4b5f829844f0184e91029ce631813","ms":1477,"status":"completed","type":"action.acknowledged"}
+{"final":false,"ms":1783,"text":"Open Mail and","type":"asr"}
+{"final":false,"ms":1971,"prepare":"Mail","revision":3,"text":"Open Mail and","type":"input.speech"}
+{"ms":1975,"revision":3,"type":"live.updated"}
+{"final":false,"ms":2022,"text":"Open Mail and write","type":"asr"}
+{"final":false,"ms":2027,"text":"Open Mail and write an","type":"asr"}
+{"final":false,"ms":2212,"prepare":"Mail","revision":4,"text":"Open Mail and write an","type":"input.speech"}
+{"ms":2216,"revision":4,"type":"live.updated"}
+{"frame":11,"ms":2218,"prompt":2537,"reused":0,"type":"inference.done"}
+{"final":false,"ms":2265,"text":"Open Mail and write an e-","type":"asr"}
+{"final":false,"ms":2270,"text":"Open Mail and write an email","type":"asr"}
+{"draft":true,"final":false,"ms":2457,"prepare":"Mail","revision":5,"text":"Open Mail and write an email","type":"input.speech"}
+{"ms":2460,"revision":5,"type":"live.updated"}
+{"final":false,"ms":2494,"text":"Open Mail and write an email to","type":"asr"}
+{"action":{"type":"mail_draft"},"frame":18,"id":"08b75267647846f1b0c3adb5b71685bb","ms":2508,"revision":5,"type":"action.created"}
+{"id":"08b75267647846f1b0c3adb5b71685bb","ms":2513,"status":"started","type":"action.acknowledged"}
+{"body":"","final":false,"id":"08b75267647846f1b0c3adb5b71685bb","ms":2513,"revision":5,"type":"fixture.mail_draft"}
+{"id":"08b75267647846f1b0c3adb5b71685bb","ms":2520,"status":"completed","type":"action.acknowledged"}
+{"frame":14,"ms":2579,"prompt":3033,"reused":2532,"type":"inference.done"}
+{"draft":true,"final":false,"ms":2678,"prepare":"Mail","revision":6,"text":"Open Mail and write an email to","type":"input.speech"}
+{"ms":2684,"revision":6,"type":"live.updated"}
+{"final":false,"ms":2737,"text":"Open Mail and write an email to my","type":"asr"}
+{"draft":true,"final":false,"ms":2921,"prepare":"Mail","revision":7,"text":"Open Mail and write an email to my","type":"input.speech"}
+{"ms":2925,"revision":7,"type":"live.updated"}
+{"final":false,"ms":2977,"text":"Open Mail and write an email to my pro","type":"asr"}
+{"frame":19,"ms":3033,"prompt":3587,"reused":3028,"type":"inference.done"}
+{"draft":true,"final":false,"ms":3164,"prepare":"Mail","revision":8,"text":"Open Mail and write an email to my pro","type":"input.speech"}
+{"ms":3167,"revision":8,"type":"live.updated"}
+{"final":false,"ms":3213,"text":"Open Mail and write an email to my profess","type":"asr"}
+{"frame":20,"ms":3350,"prompt":4105,"reused":3582,"type":"inference.done"}
+{"draft":true,"final":false,"ms":3402,"prepare":"Mail","revision":9,"text":"Open Mail and write an email to my profess","type":"input.speech"}
+{"ms":3408,"revision":9,"type":"live.updated"}
+{"final":false,"ms":3452,"text":"Open Mail and write an email to my professor","type":"asr"}
+{"draft":true,"final":false,"ms":3642,"prepare":"Mail","revision":10,"text":"Open Mail and write an email to my professor","type":"input.speech"}
+{"ms":3646,"revision":10,"type":"live.updated"}
+{"final":false,"ms":3696,"text":"Open Mail and write an email to my professor asking","type":"asr"}
+{"frame":22,"ms":3754,"prompt":4624,"reused":4100,"type":"inference.done"}
+{"draft":true,"final":false,"ms":3879,"prepare":"Mail","revision":11,"text":"Open Mail and write an email to my professor asking","type":"input.speech"}
+{"ms":3883,"revision":11,"type":"live.updated"}
+{"final":false,"ms":3935,"text":"Open Mail and write an email to my professor asking if","type":"asr"}
+{"draft":true,"final":false,"ms":4123,"prepare":"Mail","revision":12,"text":"Open Mail and write an email to my professor asking if","type":"input.speech"}
+{"ms":4127,"revision":12,"type":"live.updated"}
+{"frame":24,"ms":4166,"prompt":5143,"reused":4619,"type":"inference.done"}
+{"final":false,"ms":4176,"text":"Open Mail and write an email to my professor asking if we","type":"asr"}
+{"draft":true,"final":false,"ms":4364,"prepare":"Mail","revision":13,"text":"Open Mail and write an email to my professor asking if we","type":"input.speech"}
+{"ms":4369,"revision":13,"type":"live.updated"}
+{"final":false,"ms":4422,"text":"Open Mail and write an email to my professor asking if we could","type":"asr"}
+{"frame":27,"ms":4566,"prompt":5664,"reused":5138,"type":"inference.done"}
+{"draft":true,"final":false,"ms":4613,"prepare":"Mail","revision":14,"text":"Open Mail and write an email to my professor asking if we could","type":"input.speech"}
+{"ms":4617,"revision":14,"type":"live.updated"}
+{"final":false,"ms":4656,"text":"Open Mail and write an email to my professor, asking if we could meet","type":"asr"}
+{"draft":true,"final":false,"ms":4843,"prepare":"Mail","revision":15,"text":"Open Mail and write an email to my professor, asking if we could meet","type":"input.speech"}
+{"ms":4848,"revision":15,"type":"live.updated"}
+{"frame":30,"ms":4874,"prompt":6186,"reused":5659,"type":"inference.done"}
+{"final":false,"ms":4898,"text":"Open Mail and write an email to my professor, asking if we could meet on","type":"asr"}
+{"draft":true,"final":false,"ms":5085,"prepare":"Mail","revision":16,"text":"Open Mail and write an email to my professor, asking if we could meet on","type":"input.speech"}
+{"ms":5092,"revision":16,"type":"live.updated"}
+{"final":false,"ms":5133,"text":"Open Mail and write an email to my professor asking if we could meet on Friday","type":"asr"}
+{"draft":true,"final":false,"ms":5318,"prepare":"Mail","revision":17,"text":"Open Mail and write an email to my professor asking if we could meet on Friday","type":"input.speech"}
+{"frame":36,"ms":5321,"prompt":6711,"reused":6012,"type":"inference.done"}
+{"ms":5324,"revision":17,"type":"live.updated"}
+{"frame":38,"ms":5325,"prompt":0,"reused":0,"type":"inference.done"}
+{"final":false,"ms":5623,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon","type":"asr"}
+{"draft":true,"final":false,"ms":5818,"prepare":"Mail","revision":18,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon","type":"input.speech"}
+{"ms":5822,"revision":18,"type":"live.updated"}
+{"frame":40,"ms":6005,"prompt":5281,"reused":0,"type":"inference.done"}
+{"final":false,"ms":6100,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon to","type":"asr"}
+{"draft":true,"final":false,"ms":6286,"prepare":"Mail","revision":19,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon to","type":"input.speech"}
+{"ms":6290,"revision":19,"type":"live.updated"}
+{"final":false,"ms":6335,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon to discuss","type":"asr"}
+{"frame":44,"ms":6388,"prompt":5808,"reused":5276,"type":"inference.done"}
+{"draft":true,"final":false,"ms":6522,"prepare":"Mail","revision":20,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon to discuss","type":"input.speech"}
+{"ms":6526,"revision":20,"type":"live.updated"}
+{"frame":47,"ms":6735,"prompt":6336,"reused":5803,"type":"inference.done"}
+{"final":false,"ms":6814,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon to discuss my","type":"asr"}
+{"draft":true,"final":false,"ms":7002,"prepare":"Mail","revision":21,"text":"Open Mail and write an email to my professor asking if we could meet on Friday afternoon to discuss my","type":"input.speech"}
+{"ms":7006,"revision":21,"type":"live.updated"}
+{"final":false,"ms":7059,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project","type":"asr"}
+{"frame":49,"ms":7070,"prompt":6865,"reused":6331,"type":"inference.done"}
+{"draft":true,"final":false,"ms":7243,"prepare":"Mail","revision":22,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project","type":"input.speech"}
+{"ms":7247,"revision":22,"type":"live.updated"}
+{"frame":54,"ms":7888,"prompt":4876,"reused":0,"type":"inference.done"}
+{"final":true,"ms":8054,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project","type":"asr"}
+{"ms":8056,"type":"fixture.question"}
+{"draft":true,"final":false,"ms":8056,"prepare":"Mail","revision":23,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project","type":"input.speech"}
+{"ms":8063,"revision":23,"type":"live.updated"}
+{"frame":61,"ms":8608,"prompt":5411,"reused":4889,"type":"inference.done"}
+{"final":false,"ms":9775,"text":"pro","type":"asr"}
+{"draft":true,"final":false,"ms":9961,"prepare":"Mail","revision":24,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project\npro","type":"input.speech"}
+{"ms":9966,"revision":24,"type":"live.updated"}
+{"final":false,"ms":10018,"text":"Profe","type":"asr"}
+{"draft":true,"final":false,"ms":10201,"prepare":"Mail","revision":25,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project\nProfe","type":"input.speech"}
+{"ms":10205,"revision":25,"type":"live.updated"}
+{"frame":75,"ms":10233,"prompt":5957,"reused":5433,"type":"inference.done"}
+{"final":false,"ms":10502,"text":"professor Lee","type":"asr"}
+{"final":false,"ms":10507,"text":"Professor Lee","type":"asr"}
+{"frame":77,"ms":10666,"prompt":6492,"reused":5563,"type":"inference.done"}
+{"draft":true,"final":false,"ms":10691,"prepare":"Mail","revision":26,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project\nProfessor Lee","type":"input.speech"}
+{"ms":10694,"revision":26,"type":"live.updated"}
+{"frame":81,"ms":11128,"prompt":7030,"reused":6505,"type":"inference.done"}
+{"final":true,"ms":11499,"text":"Professor Lee","type":"asr"}
+{"address":"li@example.org","ms":11500,"simulated":true,"type":"fixture.contact"}
+{"draft":true,"final":true,"ms":11500,"prepare":"Mail","revision":27,"text":"Open Mail and write an email to my professor, asking if we could meet on Friday afternoon to discuss my project\nProfessor Lee\nSelected recipient: li@example.org","type":"input.speech"}
+{"ms":11508,"revision":27,"type":"live.updated"}
+{"frame":87,"ms":12300,"prompt":4935,"reused":0,"type":"inference.done"}
+{"action":{"text":"Dear Professor Lee, could we meet on Friday afternoon to discuss my project?","type":"type"},"frame":87,"id":"da5f62ff26c743a9bcd440e96d09b12f","ms":12300,"revision":27,"type":"action.created"}
+{"id":"da5f62ff26c743a9bcd440e96d09b12f","ms":12306,"status":"started","type":"action.acknowledged"}
+{"body":"Dear Professor Lee, could we meet on Friday afternoon to discuss my project?","final":true,"id":"da5f62ff26c743a9bcd440e96d09b12f","ms":12306,"revision":27,"type":"fixture.type"}
+{"id":"da5f62ff26c743a9bcd440e96d09b12f","ms":12318,"status":"completed","type":"action.acknowledged"}
+{"frame":93,"ms":12889,"prompt":5569,"reused":4962,"type":"inference.done"}
+{"ms":12889,"revision":27,"text":"Drafted an email to Professor Lee asking to meet on Friday afternoon to discuss your project. The draft is saved but not sent.","type":"live.done"}
+{"final":false,"ms":15188,"text":"actually","type":"asr"}
+{"ms":15188,"type":"input.nack"}
+{"ms":15192,"revision":27,"type":"input.nack.acknowledged"}
+{"final":false,"ms":15372,"revision":28,"text":"actually","type":"input.speech"}
+{"ms":15377,"revision":28,"type":"live.updated"}
+{"final":false,"ms":15652,"text":"actually make","type":"asr"}
+{"final":false,"ms":15840,"revision":29,"text":"actually make","type":"input.speech"}
+{"ms":15844,"revision":29,"type":"live.updated"}
+{"frame":116,"ms":15889,"prompt":6163,"reused":5607,"type":"inference.done"}
+{"final":false,"ms":15890,"text":"actually make that","type":"asr"}
+{"final":false,"ms":16073,"revision":30,"text":"actually make that","type":"input.speech"}
+{"ms":16076,"revision":30,"type":"live.updated"}
+{"final":false,"ms":16141,"text":"actually make that Monday","type":"asr"}
+{"final":false,"ms":16334,"revision":31,"text":"actually make that Monday","type":"input.speech"}
+{"ms":16338,"revision":31,"type":"live.updated"}
+{"frame":121,"ms":16571,"prompt":6718,"reused":6176,"type":"inference.done"}
+{"final":false,"ms":16617,"text":"actually make that Monday afternoon","type":"asr"}
+{"final":false,"ms":16802,"revision":32,"text":"actually make that Monday afternoon","type":"input.speech"}
+{"ms":16806,"revision":32,"type":"live.updated"}
+{"frame":123,"ms":16953,"prompt":7272,"reused":6713,"type":"inference.done"}
+{"frame":126,"ms":17512,"prompt":5116,"reused":0,"type":"inference.done"}
+{"final":true,"ms":17587,"text":"actually make that Monday afternoon","type":"asr"}
+{"final":true,"ms":17588,"revision":33,"text":"actually make that Monday afternoon","type":"input.speech"}
+{"ms":17592,"revision":33,"type":"live.updated"}
+{"frame":132,"ms":18205,"prompt":5672,"reused":5129,"type":"inference.done"}
+{"frame":137,"ms":18812,"prompt":6301,"reused":5735,"type":"inference.done"}
+{"action":{"key":"a","modifiers":["cmd"],"type":"hotkey"},"frame":137,"id":"522733c582234891b1f5e1b3cad293b9","ms":18812,"revision":33,"type":"action.created"}
+{"id":"522733c582234891b1f5e1b3cad293b9","ms":18816,"status":"started","type":"action.acknowledged"}
+{"body":"Dear Professor Lee, could we meet on Friday afternoon to discuss my project?","final":true,"id":"522733c582234891b1f5e1b3cad293b9","ms":18816,"revision":33,"type":"fixture.hotkey"}
+{"id":"522733c582234891b1f5e1b3cad293b9","ms":18823,"status":"completed","type":"action.acknowledged"}
+{"frame":141,"ms":19313,"prompt":6957,"reused":6337,"type":"inference.done"}
+{"action":{"text":"Dear Professor Lee, could we meet on Monday afternoon to discuss my project?","type":"type"},"frame":141,"id":"17f971ae30694121b50dcf280bce06ea","ms":19313,"revision":33,"type":"action.created"}
+{"id":"17f971ae30694121b50dcf280bce06ea","ms":19317,"status":"started","type":"action.acknowledged"}
+{"body":"Dear Professor Lee, could we meet on Monday afternoon to discuss my project?","final":true,"id":"17f971ae30694121b50dcf280bce06ea","ms":19317,"revision":33,"type":"fixture.type"}
+{"id":"17f971ae30694121b50dcf280bce06ea","ms":19320,"status":"completed","type":"action.acknowledged"}
+{"frame":145,"ms":19862,"prompt":7649,"reused":6995,"type":"inference.done"}
+{"ms":19862,"revision":33,"text":"Updated the email draft to Professor Lee requesting a meeting on Monday afternoon to discuss your project. The draft is saved but not sent.","type":"live.done"}
+{"body":"Dear Professor Lee, could we meet on Monday afternoon to discuss my project?","edits":2,"ms":21501,"type":"end"}

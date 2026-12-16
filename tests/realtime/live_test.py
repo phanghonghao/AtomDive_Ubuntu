@@ -4,14 +4,17 @@ import base64
 import json
 import os
 import sys
+import tempfile
 import time
 import unittest
+from pathlib import Path
 
 from aiohttp import WSMsgType, web
 from aiohttp.test_utils import TestServer
 
 from session_test import SessionFixture, Stub, layout, picture
 from serve.realtime.policy import decode_decision
+from serve.realtime import pair
 from serve.realtime.session import Session
 
 
@@ -108,6 +111,12 @@ class PeerIntegration(unittest.IsolatedAsyncioTestCase):
     """Run the actual child process, embedded SD, H.264, WS and Live state machine."""
 
     async def test_conversation(self):
+        await self.conversation(paired=False)
+
+    async def test_paired_conversation(self):
+        await self.conversation(paired=True)
+
+    async def conversation(self, paired):
         engine = Stub()
         engine.value = {"type": "done", "text": "哪位老师？"}
 
@@ -133,8 +142,18 @@ class PeerIntegration(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(server.close)
         executable = os.getenv("BASALT_PEER")
         cmd = [executable] if executable else [sys.executable, "-B", "-m", "client.bridge.peer"]
+        target = ["--server-port", str(server.port)]
+        if paired:
+            folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+            tls, pin, token = pair.identity(folder)
+            listener = TestServer(pair.application(token, server.port))
+            await listener.start_server(ssl=tls)
+            self.addAsyncCleanup(listener.close)
+            target = ["--paired"]
         peer = await asyncio.create_subprocess_exec(*cmd, "--desktop-tools", "--model", "model",
-            "--server-port", str(server.port), stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
+            *target, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
+        if paired:
+            peer.stdin.write(f"ad1 127.0.0.1 {listener.port} {pin} {token}\n".encode())
 
         async def send(kind, **fields):
             peer.stdin.write(json.dumps({"type": kind, **fields}).encode() + b"\n")

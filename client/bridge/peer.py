@@ -5,6 +5,7 @@ import asyncio
 import base64
 import json
 import math
+import secrets
 import sys
 import uuid
 from collections import deque
@@ -69,8 +70,9 @@ def check_identity(answer, session):
 class Peer:
     """One transport, one desktop generation. The SD relay never executes input."""
 
-    def __init__(self, args, profile=None):
+    def __init__(self, args, profile=None, ticket=None):
         self.args = args
+        self.ticket = ticket
         self.store = profile
         self.pc = RTCPeerConnection(RTCConfiguration(iceServers=[]))
         self.screen, self.voice = Screen(), Voice()
@@ -166,6 +168,8 @@ class Peer:
                 "instant_connect": True, "dot_id": sd.DOT_ID}
         headers = {"User-Agent": "BasaltRealtime/1.0 (macOS)",
                    "Content-Type": "application/json"}
+        if self.ticket:
+            headers["X-Peer-Ticket"] = self.ticket
         async with ClientSession(cookie_jar=DummyCookieJar(), trust_env=False) as http:
             if args.voice:
                 async with http.get(base + "/health", allow_redirects=False) as response:
@@ -180,6 +184,8 @@ class Peer:
         rtc.validate_sdp(sdp, answer=True, allow_audio=True)
         await self.pc.setRemoteDescription(RTCSessionDescription(sdp, "answer"))
         first = await self.events.get()
+        if self.ticket and (first is None or json.loads(first).get("type") == "error"):
+            raise ConnectionError("直连失败，请检查网络、配对码和引擎状态。")
         require(first is not None, "WebRTC 握手中断")
         created = json.loads(first)
         require(created.get("type") == "session.created"
@@ -542,16 +548,22 @@ class Peer:
 async def main(args):
     rtc.configure_loopback()
     runner = None
-    if args.server_port:
-        sd.UPSTREAM = f"ws://127.0.0.1:{args.server_port}/v1/realtime"
-        runner = web.AppRunner(sd.application(), access_log=None)
+    ticket = None
+    if args.server_port or args.paired:
+        paired = None
+        if args.paired:
+            paired = sd.paired_server(sys.stdin.buffer.raw.readline(256))
+            ticket = secrets.token_hex(32)
+        else:
+            sd.UPSTREAM = f"ws://127.0.0.1:{args.server_port}/v1/realtime"
+        runner = web.AppRunner(sd.application(paired=paired, ticket=ticket), access_log=None)
         await runner.setup()
         await web.TCPSite(runner, rtc.HOST, 0).start()
         args.port = sd.PORT = runner.addresses[0][1]
     profile = None
     if args.remember and not args.voice:
         profile = LocalStore(Path.home() / "Library/Application Support/Basalt Realtime/profile")
-    peer = Peer(args, profile)
+    peer = Peer(args, profile, ticket)
     try:
         await peer.run()
     finally:
@@ -564,8 +576,10 @@ async def main(args):
 
 def cli():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", default=sd.PORT, type=int)
-    parser.add_argument("--server-port", type=int, help="Run a private relay to this loopback Basalt port")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--port", default=sd.PORT, type=int)
+    target.add_argument("--server-port", type=int, help="Run a private relay to this loopback Basalt port")
+    target.add_argument("--paired", action="store_true", help="Read a LAN pairing code from the private pipe")
     parser.add_argument("--model", default=sd.MODEL)
     parser.add_argument("--voice", action="store_true")
     parser.add_argument("--remember", action="store_true")

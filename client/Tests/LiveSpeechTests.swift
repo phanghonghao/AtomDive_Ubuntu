@@ -21,12 +21,17 @@ struct LiveSpeechTests {
         precondition(!live.allows(open) && !live.allows(draft))
         let clarified = live.update("李老师", final: true, address: "li@example.org")
         precondition(live.final && live.question == nil)
+        let revision = live.revision
+        precondition(live.permitsRoutine(revision: revision, utterance: ""))
+        precondition(!live.permitsRoutine(revision: revision, utterance: "换成"))
         precondition((clarified?["text"] as? String)?.contains("写封邮件\n李老师\nSelected recipient: li@example.org") == true)
         live.endTurn()
+        precondition(!live.permitsRoutine(revision: revision, utterance: ""))
         precondition(live.update("Open Mail", final: false)?["revision"] as? Int == 5)
         precondition(live.allows(open))
         live.endTurn()
         _ = live.update("去邮箱里", final: true)
+        precondition(!live.permitsRoutine(revision: revision, utterance: ""))
         live.completed(open)
         live.beginUtterance()
         _ = live.update("给张", final: false)
@@ -73,6 +78,14 @@ struct LiveSpeechTests {
         precondition(!live.allows(open) && !live.allows(draft) && !live.text.contains("@"))
         precondition(LiveSpeech.Intent("open notes").app == "Notes")
         precondition(LiveSpeech.Intent("Open Mail and draft an email").draft)
+        let email = "Open Mail and write an email to my professor"
+        for suffix in ["", " asking", " asking if we could meet", ", asking if we could meet", " about my project"] {
+            precondition(LiveSpeech.Intent(email + suffix).recipient == "professor", suffix)
+        }
+        precondition(LiveSpeech.Intent(email + " Lee asking if we could meet").recipient == "professor lee")
+        live.endTurn()
+        _ = live.update(email + " asking if we could meet", final: true)
+        precondition(live.question != nil && !live.final)
         for word in ["我的邮箱地址", "不要打开邮箱", "don't open mail", "open mailboxer", "不是邮箱", "邮箱"] {
             precondition(LiveSpeech.Intent(word).app == nil, word)
         }
