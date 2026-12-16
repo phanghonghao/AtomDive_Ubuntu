@@ -33,6 +33,7 @@ The `community` workflow validates the folder and `community review` merges a ro
 
 ## Change type
 
+- [ ] Realtime server, macOS client, bridge or benchmark (needs Realtime/Swift/bridge tests; matched `compare.py` evidence if claiming perf/accuracy gains)
 - [ ] Kernel or CUDA (needs a parity test and a microbench)
 - [ ] Engine code outside the kernels (needs `basalt-bench` before and after)
 - [ ] Changed numerics (needs the quality suite and the precision page)

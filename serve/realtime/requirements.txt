@@ -1,0 +1,7 @@
+# Optional video sessions and example clients. Use with the server environment.
+wsproto==1.3.2
+aiortc==1.17.2
+aioice==0.15.1
+av==19.1.0
+aiohttp==3.14.5
+cryptography==51.0.1

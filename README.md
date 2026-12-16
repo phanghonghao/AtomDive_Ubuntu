@@ -1,3 +1,28 @@
+# AtomDive · Basalt Realtime
+
+A macOS client for a self-hosted Basalt vision server. Speak while sharing a display, or type a task.
+Live can open Mail during “去邮箱”, prepare a blank draft as you continue and ask which teacher you mean.
+It uses on-device speech recognition, not an audio model. Live never enables blanket input approval.
+
+[Project page](https://thuasta.github.io/AtomDive/) ·
+[Live email recordings and traces](docs/realtime-desktop.md#live-recordings) ·
+[Qwen4 window benchmark and recordings](docs/realtime-benchmark.md) ·
+[Paired releases and checksums](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1) ·
+[Setup and wire protocol](docs/realtime.md) · [Desktop and Live](docs/realtime-desktop.md)
+
+1. **Linux x64, NVIDIA Blackwell:** unpack the `-rt.1` server and follow [Start the server](docs/realtime.md#start-the-server).
+   The archive pairs the upstream Basalt v0.8.0 executables with this fork's Python service. Bring a vision model and CUDA 13.
+2. **Apple silicon, macOS 14+:** [build the client from source](docs/realtime-desktop.md#build-the-app).
+   On macOS 26+ you can also verify the `-rt.1` ZIP against `SHA256SUMS`, unzip and open Basalt Realtime.
+   The build is ad hoc signed, not notarized. [Connect over LAN/VPN or a local port](docs/realtime.md#connect-the-mac).
+   Direct pairing and session-only Live approvals require the current source builds, not `-rt.1`.
+3. **Verify before sharing:** choose the red-button demo from the menu bar. It uses synthetic images only.
+   The waveform control opens the Live confirmation. Review the display, microphone and proposed input before allowing them.
+
+The rest of this README describes the upstream engine. The upstream downloads alone do **not** enable Realtime.
+
+---
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/basalt-lockup-dark.png"><img src="assets/basalt-lockup-light.png" alt="Basalt" width="480"></picture></p>
 
 Basalt is a local inference engine for large language models: **Qwen3.8-Flash-Next**, **DeepSeek-V4.1-Flash**, **Qwen3.8-27B**, **Qwen4-35B-A3B**, **Qwen3.6-35B-A3B**, **Hy4-flash**, **Inkling 2 Mini**, **ERNIE-5.5-Flash**, **Gemma 4** and **GLM-5.3-Flash**. It runs

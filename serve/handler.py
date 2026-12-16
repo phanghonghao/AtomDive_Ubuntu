@@ -205,6 +205,15 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
                              f"or with --api-key KEY, which turns this check off"}})
             return False
 
+        def _realtime_origin(self) -> bool:
+            origins = self.headers.get_all("Origin", [])
+            if not origins or (len(origins) == 1 and origins[0] and (
+                    origin_allowed(origins[0], self.headers.get("Host"), shared.host_names,
+                                   [*shared.trusted_origins, *shared.cors_origins]) or self._split_page(origins[0]))):
+                return True
+            self._json(403, {"error": {"type": "forbidden", "message": "realtime origin refused"}})
+            return False
+
         def _foreign_page(self) -> bool:
             """Without an API key, refuse a /v1 or tokenizer POST from another site's page: its Origin must be
             allowed (no Origin is fine) and, with one, the body must be JSON."""
@@ -384,6 +393,10 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
             if not _serves(path, surface):
                 self._drain_body()
                 return self._json(404, {"error": {"message": "not found"}})
+            if path == "/v1/realtime" and (runtime := getattr(router, "realtime", None)) is not None:
+                if self._authorized() and self._realtime_origin():
+                    runtime.websocket(self)
+                return
             if path.startswith("/fonts/"):
                 name = path[len("/fonts/"):]
                 f = ROOT / "serve" / "web" / "fonts" / name
@@ -572,6 +585,12 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
                 self._drain_body()
                 return self._json(404, {"error": {"message": "not found"}})
             if not self._authorized():
+                return
+            if path == "/v1/realtime/calls" and (runtime := getattr(router, "realtime", None)) is not None:
+                if self._realtime_origin():
+                    runtime.offer(self)
+                else:
+                    self._drain_body()
                 return
             if (path.startswith("/v1/") or path in ("/tokenize", "/detokenize")) and self._foreign_page():
                 self._drain_body()
@@ -873,6 +892,8 @@ class Server(ThreadingHTTPServer):
         if getattr(self, "ui_state", None) is not None:
             self.ui_state.close()
         super().shutdown()
+        if (runtime := getattr(self.router, "realtime", None)) is not None:
+            runtime.close()
 
     def server_close(self):
         self.log_stop.set()
@@ -882,6 +903,8 @@ class Server(ThreadingHTTPServer):
             self.ui_state.close()
         super().server_close()
         if self.router is not None:
+            if (runtime := getattr(self.router, "realtime", None)) is not None:
+                runtime.close()
             self.router.stop_telemetry()           # serve() started the sampler, so closing the server ends it
 
     def handle_error(self, request, client_address):

@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    # Only auto-publish with a configured R2 account. An explicit run still validates all settings.
+    if: github.ref == 'refs/heads/main' && !(github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID == '')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
