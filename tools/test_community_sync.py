@@ -181,7 +181,8 @@ class Workflow(unittest.TestCase):
     def test_triggers(self):
         self.assertRegex(self.text, r"push:\s+branches: \[main\]\s+paths:\s+- \"docs/community/runs/\*\*\"\s+- \"docs/community/preset.json\"")
         self.assertIn("workflow_dispatch:", self.text)
-        self.assertIn("github.ref == 'refs/heads/main'", self.text)
+        self.assertIn("if: github.ref == 'refs/heads/main' && !(github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID == '')",
+                      self.text)
 
     def test_the_three_settings_by_their_names(self):
         self.assertIn("R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}", self.text)

@@ -1,3 +1,53 @@
+# Contributing to AtomDive · Basalt Realtime
+
+This fork pairs the upstream Basalt C++/CUDA engine with a real-time multimodal server (`serve/realtime/`), a native macOS Swift/Metal client (`client/`), a local bridge (`client/bridge/`), and matched visual benchmarks (`tests/realtime/bench/`).
+
+## Where to send your pull request
+
+- **Send to this repo (`thuasta/AtomDive`)**: `serve/realtime/`, `client/`, `tests/realtime/`, and Realtime/Pages documentation under `docs/`.
+- **Send upstream (`jesdga95/basalt`)**: C++/CUDA kernels, model adapters, quantization, or general OpenAI/Anthropic serving changes in `src/`, `include/`, and shared `serve/`.
+- **Engine rules vs. macOS client**: Upstream's *Blackwell/CUDA only*, *no Apple/Metal*, and *no run scripts* rules apply strictly to the C++ inference engine (`src/`, `include/`), not to the macOS Swift/Metal client or its packaging script (`client/build.sh`).
+
+## Safety and privacy invariants
+
+- **Speech stays on the Mac.** Live dictation uses on-device Apple Speech; do not upload raw microphone audio by default.
+- **No blanket approval in Live mode.** Never add a global auto-approve switch for Live desktop input. Destructive actions (sending, deleting, etc.) must always require explicit confirmation, and pausing/taking over must reset session relaxations.
+- **Fence stale state and honor takeover.** Pointer and keyboard actions must validate frame/layout generation before execution; user mouse clicks, drags, keystrokes, or double-Esc must immediately cancel in-flight actions.
+- **No personal artifacts.** Never commit real desktop screenshots containing personal data, local paths, personal usernames/emails, or host-specific PIDs/hashes.
+
+## Protocol and cross-layer changes
+
+- Desktop pointer actions and AX inspect coordinates share a single `0..1000` full-image coordinate space.
+- Any change to tool schemas, wire events (`action.created`, `action.ack`, `agent.say`, etc.), or pairing must update `serve/realtime/`, `client/Sources/`, `client/bridge/`, `docs/realtime*.md`, and the contract tests in the same PR.
+- Keep every tracked source file at or under 1,000 lines (`python3 tools/check_file_lines.py`), classify any new file extension in `tools/check_file_lines.py`, and keep individual doc files under 300 lines.
+
+## Verification before opening a PR
+
+Run the checks that cover your change and paste the commands and results into the PR description:
+
+- **Repo guard**: `python3 tools/check_file_lines.py`
+- **Realtime server**: run the relevant suites in `tests/realtime/` (`session_test.py`, `contract_test.py`, `transport_test.py`, `live_test.py`, `pair_test.py`).
+- **macOS client** (Apple silicon, macOS 26+ SDK, macOS 14 deployment target):
+  - `xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-macosx14.0" -typecheck client/Sources/*.swift`
+  - `client/build.sh`
+  - Relevant offline suites under `client/Tests/` (`DesktopTests`, `V2WireTests`, `LiveSpeechTests`, `SessionTests`, `MotionTests`, etc.; none inject OS input).
+- **Local bridge**: `python -m unittest discover -s client/bridge -t .`
+
+## Realtime benchmark hygiene
+
+- Any PR claiming lower latency or higher accuracy on dynamic or static desktop tasks must provide matched runs from `tests/realtime/bench/compare.py` (same machine, pinned GPU power limit, exact engine and model SHA256, AB/BA alternation, fixed seeds) and pass `python3 tests/realtime/bench/test_compare.py`.
+- Include raw JSONL outputs and disclose configuration differences or known limitations when comparing against external planners. Do not submit cherry-picked clips as performance evidence.
+
+## Commits, assets, and PRs
+
+- Follow `area: what it does` (e.g. `realtime:`, `desktop:`, `client:`, `bridge:`, `bench:`, `docs(pages):`). Keep commits small, logical, and buildable.
+- Keep media assets under `docs/assets/` lean and document the exact command used to regenerate recordings or traces.
+- Follow `AGENTS.md` and fill `.github/PULL_REQUEST_TEMPLATE.md` in full, stating explicitly what was tested and what was not.
+
+The rest of this guide covers the upstream Basalt C++/CUDA engine.
+
+---
+
 # Contributing to Basalt
 
 Basalt is a local inference engine for NVIDIA Blackwell GPUs. Every rule below exists to keep its models fast and correct on that one target.

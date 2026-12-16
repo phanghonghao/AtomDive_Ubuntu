@@ -1,0 +1,148 @@
+{"elapsed_ms": 10.884, "direction": "<-", "event": {"type": "session.created", "session": {"id": "rt-a66199115ff542a09ce6dd4a30d66c37", "model": "Qwen4-35B-A3B", "mode": "agent"}}}
+{"elapsed_ms": 11.025, "direction": "->", "event": {"type": "session.update", "session": {"mode": "agent", "instructions": "Click the red button on every new screen. It moves. Always click the center of the red button on the LAST image only. This is a continuous task."}}}
+{"elapsed_ms": 11.147, "direction": "->", "event": {"type": "png", "packet": 1, "target_px": [112, 80]}}
+{"elapsed_ms": 17.072, "direction": "<-", "event": {"type": "session.updated", "session": {"id": "rt-a66199115ff542a09ce6dd4a30d66c37", "model": "Qwen4-35B-A3B", "mode": "agent"}}}
+{"elapsed_ms": 17.143, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 1, "coalesced": 0}}
+{"elapsed_ms": 104.551, "direction": "<-", "event": {"type": "input_video_frame.encoded", "frame_id": 1, "visual_tokens": 160, "region": [0, 0, 1000, 1000], "encode_ms": 87.51, "revision": 1}}
+{"elapsed_ms": 104.639, "direction": "<-", "event": {"type": "inference.started", "frame_id": 1, "revision": 1, "executing": null}}
+{"elapsed_ms": 137.375, "direction": "->", "event": {"type": "png", "packet": 2, "target_px": [112, 80]}}
+{"elapsed_ms": 141.129, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 2, "coalesced": 0}}
+{"elapsed_ms": 263.537, "direction": "->", "event": {"type": "png", "packet": 3, "target_px": [112, 80]}}
+{"elapsed_ms": 267.417, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 3, "coalesced": 0}}
+{"elapsed_ms": 346.584, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "{\"", "kind": "content"}}
+{"elapsed_ms": 354.643, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "say", "kind": "content"}}
+{"elapsed_ms": 354.701, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 354.713, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 363.361, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": " the", "kind": "content"}}
+{"elapsed_ms": 363.415, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": " red", "kind": "content"}}
+{"elapsed_ms": 363.427, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": " button", "kind": "content"}}
+{"elapsed_ms": 363.436, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\",\"", "kind": "content"}}
+{"elapsed_ms": 371.243, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "action", "kind": "content"}}
+{"elapsed_ms": 371.29, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\":{\"", "kind": "content"}}
+{"elapsed_ms": 379.191, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "type", "kind": "content"}}
+{"elapsed_ms": 379.288, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 387.958, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 388.052, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\",\"", "kind": "content"}}
+{"elapsed_ms": 388.082, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "x", "kind": "content"}}
+{"elapsed_ms": 388.092, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\":", "kind": "content"}}
+{"elapsed_ms": 388.101, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "2", "kind": "content"}}
+{"elapsed_ms": 388.166, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "2", "kind": "content"}}
+{"elapsed_ms": 388.763, "direction": "->", "event": {"type": "png", "packet": 4, "target_px": [112, 80]}}
+{"elapsed_ms": 393.446, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 4, "coalesced": 0}}
+{"elapsed_ms": 396.701, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "0", "kind": "content"}}
+{"elapsed_ms": 396.806, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": ",\"", "kind": "content"}}
+{"elapsed_ms": 402.873, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "y", "kind": "content"}}
+{"elapsed_ms": 403.018, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "\":", "kind": "content"}}
+{"elapsed_ms": 403.062, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "2", "kind": "content"}}
+{"elapsed_ms": 403.108, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "5", "kind": "content"}}
+{"elapsed_ms": 410.967, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "0", "kind": "content"}}
+{"elapsed_ms": 412.026, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 1, "revision": 1, "delta": "}}", "kind": "content"}}
+{"elapsed_ms": 412.072, "direction": "<-", "event": {"type": "agent.say", "frame_id": 1, "revision": 1, "text": "click the red button"}}
+{"elapsed_ms": 412.11, "direction": "<-", "event": {"type": "inference.done", "frame_id": 1, "revision": 1, "reused": 0, "prompt_tokens": 598, "completion_tokens": 27, "status": "completed", "finish": "stop", "timings": {"cache_n": 0, "prompt_n": 598, "prompt_ms": 222.6, "prompt_per_token_ms": 0.372, "prompt_per_second": 2686.4, "predicted_n": 27, "predicted_ms": 76.5, "predicted_per_token_ms": 2.833, "predicted_per_second": 352.9, "decode_windows": 9, "decode_window_tokens": 27, "draft_n": 25, "draft_n_accepted": 19}, "views": 1, "visual_context": 160, "evicted": 0, "duplicates": 3, "coalesced": 0}}
+{"elapsed_ms": 412.183, "direction": "<-", "event": {"type": "action.created", "action_id": "3f118b9e4d78480fa95b003ef69b017a", "frame_id": 1, "revision": 1, "action": {"type": "click", "x": 220, "y": 250}}}
+{"elapsed_ms": 412.59, "direction": "->", "event": {"type": "action.ack", "action_id": "3f118b9e4d78480fa95b003ef69b017a", "status": "started"}}
+{"elapsed_ms": 416.126, "direction": "<-", "event": {"type": "action.acknowledged", "action_id": "3f118b9e4d78480fa95b003ef69b017a", "status": "started"}}
+{"elapsed_ms": 416.323, "direction": "->", "event": {"type": "png", "packet": 5, "target_px": [400, 240]}}
+{"elapsed_ms": 419.443, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 5, "coalesced": 0}}
+{"elapsed_ms": 424.396, "direction": "<-", "event": {"type": "action.cancelled", "action_id": "3f118b9e4d78480fa95b003ef69b017a", "frame_id": 1, "reason": "target_changed"}}
+{"elapsed_ms": 424.959, "direction": "->", "event": {"type": "action.ack", "action_id": "3f118b9e4d78480fa95b003ef69b017a", "status": "completed"}}
+{"elapsed_ms": 427.97, "direction": "<-", "event": {"type": "action.ignored", "action_id": "3f118b9e4d78480fa95b003ef69b017a"}}
+{"elapsed_ms": 504.735, "direction": "<-", "event": {"type": "input_video_frame.encoded", "frame_id": 5, "visual_tokens": 160, "region": [0, 0, 1000, 1000], "encode_ms": 82.17, "revision": 2}}
+{"elapsed_ms": 504.815, "direction": "<-", "event": {"type": "inference.started", "frame_id": 5, "revision": 2, "executing": null}}
+{"elapsed_ms": 542.571, "direction": "->", "event": {"type": "png", "packet": 6, "target_px": [400, 240]}}
+{"elapsed_ms": 546.413, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 6, "coalesced": 0}}
+{"elapsed_ms": 668.768, "direction": "->", "event": {"type": "png", "packet": 7, "target_px": [400, 240]}}
+{"elapsed_ms": 672.664, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 7, "coalesced": 0}}
+{"elapsed_ms": 734.21, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "{\"", "kind": "content"}}
+{"elapsed_ms": 734.283, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "say", "kind": "content"}}
+{"elapsed_ms": 734.295, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 734.302, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 734.309, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": " the", "kind": "content"}}
+{"elapsed_ms": 734.315, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": " red", "kind": "content"}}
+{"elapsed_ms": 741.198, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": " button", "kind": "content"}}
+{"elapsed_ms": 741.299, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\",\"", "kind": "content"}}
+{"elapsed_ms": 752.241, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "action", "kind": "content"}}
+{"elapsed_ms": 752.437, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\":{\"", "kind": "content"}}
+{"elapsed_ms": 752.5, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "type", "kind": "content"}}
+{"elapsed_ms": 752.527, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 752.664, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 752.706, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\",\"", "kind": "content"}}
+{"elapsed_ms": 761.764, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "x", "kind": "content"}}
+{"elapsed_ms": 761.848, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\":", "kind": "content"}}
+{"elapsed_ms": 761.873, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "7", "kind": "content"}}
+{"elapsed_ms": 761.89, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "8", "kind": "content"}}
+{"elapsed_ms": 761.906, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "0", "kind": "content"}}
+{"elapsed_ms": 761.92, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": ",\"", "kind": "content"}}
+{"elapsed_ms": 761.934, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "y", "kind": "content"}}
+{"elapsed_ms": 766.072, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "\":", "kind": "content"}}
+{"elapsed_ms": 774.341, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "7", "kind": "content"}}
+{"elapsed_ms": 776.534, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "5", "kind": "content"}}
+{"elapsed_ms": 776.608, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "0", "kind": "content"}}
+{"elapsed_ms": 776.629, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 5, "revision": 2, "delta": "}}", "kind": "content"}}
+{"elapsed_ms": 776.645, "direction": "<-", "event": {"type": "agent.say", "frame_id": 5, "revision": 2, "text": "click the red button"}}
+{"elapsed_ms": 776.71, "direction": "<-", "event": {"type": "inference.done", "frame_id": 5, "revision": 2, "reused": 624, "prompt_tokens": 917, "completion_tokens": 27, "status": "completed", "finish": "stop", "timings": {"cache_n": 624, "prompt_n": 293, "prompt_ms": 204.9, "prompt_per_token_ms": 0.699, "prompt_per_second": 1430.0, "predicted_n": 27, "predicted_ms": 55.9, "predicted_per_token_ms": 2.07, "predicted_per_second": 483.0, "decode_windows": 6, "decode_window_tokens": 27, "draft_n": 25, "draft_n_accepted": 21}, "views": 2, "visual_context": 320, "evicted": 0, "duplicates": 5, "coalesced": 0}}
+{"elapsed_ms": 776.77, "direction": "<-", "event": {"type": "action.created", "action_id": "bb24fcc99cb0491f990e1983500988c2", "frame_id": 5, "revision": 2, "action": {"type": "click", "x": 780, "y": 750}}}
+{"elapsed_ms": 777.093, "direction": "->", "event": {"type": "action.ack", "action_id": "bb24fcc99cb0491f990e1983500988c2", "status": "started"}}
+{"elapsed_ms": 780.093, "direction": "<-", "event": {"type": "action.acknowledged", "action_id": "bb24fcc99cb0491f990e1983500988c2", "status": "started"}}
+{"elapsed_ms": 780.162, "direction": "->", "event": {"type": "action.ack", "action_id": "bb24fcc99cb0491f990e1983500988c2", "status": "completed"}}
+{"elapsed_ms": 783.697, "direction": "<-", "event": {"type": "action.acknowledged", "action_id": "bb24fcc99cb0491f990e1983500988c2", "status": "completed"}}
+{"elapsed_ms": 783.84, "direction": "->", "event": {"type": "png", "packet": 8, "target_px": [104, 232]}}
+{"elapsed_ms": 787.189, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 8, "coalesced": 0}}
+{"elapsed_ms": 871.724, "direction": "<-", "event": {"type": "input_video_frame.encoded", "frame_id": 8, "visual_tokens": 160, "region": [0, 0, 1000, 1000], "encode_ms": 82.47, "revision": 3}}
+{"elapsed_ms": 871.79, "direction": "<-", "event": {"type": "inference.started", "frame_id": 8, "revision": 3, "executing": null}}
+{"elapsed_ms": 910.214, "direction": "->", "event": {"type": "png", "packet": 9, "target_px": [104, 232]}}
+{"elapsed_ms": 913.633, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 9, "coalesced": 0}}
+{"elapsed_ms": 1036.391, "direction": "->", "event": {"type": "png", "packet": 10, "target_px": [104, 232]}}
+{"elapsed_ms": 1040.146, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 10, "coalesced": 0}}
+{"elapsed_ms": 1106.252, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 8, "revision": 3, "delta": "{\"", "kind": "content"}}
+{"elapsed_ms": 1106.327, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 8, "revision": 3, "delta": "say", "kind": "content"}}
+{"elapsed_ms": 1106.338, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 8, "revision": 3, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 1106.346, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 8, "revision": 3, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 1106.352, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 8, "revision": 3, "delta": " the", "kind": "content"}}
+{"elapsed_ms": 1106.358, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 8, "revision": 3, "delta": " red", "kind": "content"}}
+{"elapsed_ms": 1106.41, "direction": "->", "event": {"type": "png", "packet": 11, "target_px": [392, 80]}}
+{"elapsed_ms": 1109.781, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 11, "coalesced": 0}}
+{"elapsed_ms": 1195.877, "direction": "<-", "event": {"type": "inference.done", "frame_id": 8, "revision": 3, "reused": 943, "prompt_tokens": 1232, "completion_tokens": 6, "status": "cancelled", "finish": "cancel", "timings": {"cache_n": 943, "prompt_n": 289, "prompt_ms": 210.4, "prompt_per_token_ms": 0.728, "prompt_per_second": 1373.6, "predicted_n": 6, "predicted_ms": 103.1, "predicted_per_token_ms": 7.364, "predicted_per_second": 135.8, "decode_windows": 2, "decode_window_tokens": 6, "draft_n": 12, "draft_n_accepted": 12}, "views": 3, "visual_context": 480, "evicted": 0, "duplicates": 7, "coalesced": 0}}
+{"elapsed_ms": 1197.985, "direction": "<-", "event": {"type": "input_video_frame.encoded", "frame_id": 11, "visual_tokens": 160, "region": [0, 0, 1000, 1000], "encode_ms": 84.54, "revision": 4}}
+{"elapsed_ms": 1198.038, "direction": "<-", "event": {"type": "inference.started", "frame_id": 11, "revision": 4, "executing": null}}
+{"elapsed_ms": 1232.579, "direction": "->", "event": {"type": "png", "packet": 12, "target_px": [392, 80]}}
+{"elapsed_ms": 1236.256, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 12, "coalesced": 0}}
+{"elapsed_ms": 1358.757, "direction": "->", "event": {"type": "png", "packet": 13, "target_px": [392, 80]}}
+{"elapsed_ms": 1362.519, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 13, "coalesced": 0}}
+{"elapsed_ms": 1429.922, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "{\"", "kind": "content"}}
+{"elapsed_ms": 1430.0, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "say", "kind": "content"}}
+{"elapsed_ms": 1430.012, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 1430.02, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 1430.028, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": " the", "kind": "content"}}
+{"elapsed_ms": 1430.034, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": " red", "kind": "content"}}
+{"elapsed_ms": 1438.15, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": " button", "kind": "content"}}
+{"elapsed_ms": 1438.206, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\",\"", "kind": "content"}}
+{"elapsed_ms": 1438.217, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "action", "kind": "content"}}
+{"elapsed_ms": 1438.225, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\":{\"", "kind": "content"}}
+{"elapsed_ms": 1447.634, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "type", "kind": "content"}}
+{"elapsed_ms": 1447.685, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\":\"", "kind": "content"}}
+{"elapsed_ms": 1448.627, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "click", "kind": "content"}}
+{"elapsed_ms": 1448.644, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\",\"", "kind": "content"}}
+{"elapsed_ms": 1448.651, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "x", "kind": "content"}}
+{"elapsed_ms": 1448.658, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\":", "kind": "content"}}
+{"elapsed_ms": 1448.664, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "7", "kind": "content"}}
+{"elapsed_ms": 1456.484, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "6", "kind": "content"}}
+{"elapsed_ms": 1463.433, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "7", "kind": "content"}}
+{"elapsed_ms": 1470.267, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": ",\"", "kind": "content"}}
+{"elapsed_ms": 1477.859, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "y", "kind": "content"}}
+{"elapsed_ms": 1478.099, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "\":", "kind": "content"}}
+{"elapsed_ms": 1478.211, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "2", "kind": "content"}}
+{"elapsed_ms": 1478.257, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "5", "kind": "content"}}
+{"elapsed_ms": 1484.647, "direction": "->", "event": {"type": "png", "packet": 14, "target_px": [392, 80]}}
+{"elapsed_ms": 1485.363, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "0", "kind": "content"}}
+{"elapsed_ms": 1485.454, "direction": "<-", "event": {"type": "inference.delta", "frame_id": 11, "revision": 4, "delta": "}}", "kind": "content"}}
+{"elapsed_ms": 1487.762, "direction": "<-", "event": {"type": "agent.say", "frame_id": 11, "revision": 4, "text": "click the red button"}}
+{"elapsed_ms": 1487.832, "direction": "<-", "event": {"type": "inference.done", "frame_id": 11, "revision": 4, "reused": 1227, "prompt_tokens": 1476, "completion_tokens": 27, "status": "completed", "finish": "stop", "timings": {"cache_n": 1227, "prompt_n": 249, "prompt_ms": 209.5, "prompt_per_token_ms": 0.841, "prompt_per_second": 1188.5, "predicted_n": 27, "predicted_ms": 69.8, "predicted_per_token_ms": 2.585, "predicted_per_second": 386.8, "decode_windows": 8, "decode_window_tokens": 27, "draft_n": 31, "draft_n_accepted": 20}, "views": 4, "visual_context": 640, "evicted": 0, "duplicates": 9, "coalesced": 0}}
+{"elapsed_ms": 1487.871, "direction": "<-", "event": {"type": "action.created", "action_id": "90a164a82c524acf8d8a52c725285a77", "frame_id": 11, "revision": 4, "action": {"type": "click", "x": 767, "y": 250}}}
+{"elapsed_ms": 1488.058, "direction": "->", "event": {"type": "action.ack", "action_id": "90a164a82c524acf8d8a52c725285a77", "status": "started"}}
+{"elapsed_ms": 1489.71, "direction": "<-", "event": {"type": "input_video_frame.accepted", "frame_id": 14, "coalesced": 0}}
+{"elapsed_ms": 1491.098, "direction": "<-", "event": {"type": "action.acknowledged", "action_id": "90a164a82c524acf8d8a52c725285a77", "status": "started"}}
+{"elapsed_ms": 1491.172, "direction": "->", "event": {"type": "action.ack", "action_id": "90a164a82c524acf8d8a52c725285a77", "status": "completed"}}
+{"elapsed_ms": 1494.085, "direction": "<-", "event": {"type": "action.acknowledged", "action_id": "90a164a82c524acf8d8a52c725285a77", "status": "completed"}}
+{"elapsed_ms": 1494.257, "direction": "->", "event": {"type": "session.stop"}}
+{"elapsed_ms": 1497.767, "direction": "<-", "event": {"type": "session.stopped", "frames": 14, "coalesced": 0, "duplicates": 10, "scope": "session"}}

@@ -47,6 +47,8 @@ def members(root: Path, windows: bool) -> list[tuple[Path, str, bool]]:
             rel_parts = p.relative_to(root).parts
             if not p.is_file() or p.suffix in SKIP_SUFFIXES:
                 continue
+            if rel_parts in (("docs", "index.html"), ("docs", ".nojekyll")):
+                continue
             # the skip list applies below the tree's own directory, not to the tree itself
             if any(part in SKIP_DIRS for part in p.relative_to(base).parts[:-1]):
                 continue

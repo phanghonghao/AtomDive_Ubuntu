@@ -726,6 +726,14 @@ def main() -> int:
                          for m, _, file_engine, cli_engine in settings])
     router = Router([], shared=shared, registry=registry, max_loaded=a.max_loaded_models, max_queue=a.max_queue,
                     queue_timeout=a.queue_timeout)
+    if getattr(a, 'realtime', False):
+        try:
+            from serve.realtime.engine import Engine
+            from serve.realtime.session import Session
+            from serve.realtime.transport import Runtime
+        except ImportError as exc:
+            fail(f"--realtime needs the optional video dependencies (serve/realtime/requirements.txt): {exc}")
+        router.realtime = Runtime(lambda send: Session(Engine(router), send))
     httpd = serve(router, host=a.host, port=a.port, web_host=web_host, web_port=a.web_port)
     page_host, page_port = (web_host, a.web_port) if split else (a.host, a.port)
     here, page = url_host(a.host), f"http://{url_host(page_host)}:{page_port}/"

@@ -102,17 +102,17 @@ class Parts(unittest.TestCase):
         files = self.cut()
         for f in files:
             self.assertEqual(M.HEADER.unpack_from(Path(f).read_bytes()[:M.HEADER_BYTES], 0)[1], 3)
-        self.assertEqual(M.HEADER.unpack_from(self.one.read_bytes()[:M.HEADER_BYTES], 0)[1], 3)   # one file too
-        raw2 = bytearray(self.one.read_bytes())
-        raw2[8:12] = (2).to_bytes(4, "little")           # an existing version 2 pack still reads
-        v2 = self.dir / "v2.basalt"
-        v2.write_bytes(bytes(raw2))
-        self.assertEqual(M.ModelFile(str(v2)).names(), list(self.secs))
+        single = bytearray(self.one.read_bytes())
+        self.assertEqual(M.HEADER.unpack_from(single)[1], 2)
+        single[8:12] = (3).to_bytes(4, "little")        # existing single-file v3 packs still read
+        v3 = self.dir / "v3.basalt"
+        v3.write_bytes(single)
+        self.check_sections(str(v3))
         raw = bytearray(Path(files[0]).read_bytes()[:M.HEADER_BYTES])
         raw[8:12] = (2).to_bytes(4, "little")           # parts under version 2
         old = self.dir / "old-01.basalt"
         old.write_bytes(bytes(raw))
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "version 2 has no parts"):
             M.ModelFile(str(old))
 
     def test_part_two_is_not_part_one(self):

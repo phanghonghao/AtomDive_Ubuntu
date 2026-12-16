@@ -30,6 +30,8 @@ env:
 
 jobs:
   build:
+    # Realtime publishes its matched client and server separately.
+    if: ${{ !contains(github.event.release.tag_name || inputs.tag, '-rt.') }}
     strategy:
       fail-fast: false
       matrix:

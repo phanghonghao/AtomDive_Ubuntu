@@ -27,26 +27,38 @@ runs:
         path: /usr/local/cuda-13.0
         key: cuda-linux-${{ runner.arch }}-${{ inputs.cuda-version }}-v2
 
-    - name: CUDA toolkit (Linux)
-      if: runner.os == 'Linux' && steps.cuda-linux-cache.outputs.cache-hit != 'true'
+    - name: CUDA toolkit and Ninja (Linux)
+      if: runner.os == 'Linux'
       shell: bash
+      env:
+        CUDA_CACHED: ${{ steps.cuda-linux-cache.outputs.cache-hit }}
       run: |
-        # the toolkit's Arm64 Linux packages are NVIDIA's "sbsa" repository
-        repo=x86_64; [ "$(uname -m)" = aarch64 ] && repo=sbsa
-        wget -q "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/$repo/cuda-keyring_1.1-1_all.deb"
-        sudo dpkg -i cuda-keyring_1.1-1_all.deb
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends ninja-build \
-          cuda-nvcc-13-0 cuda-cuobjdump-13-0 cuda-nvdisasm-13-0 cuda-cudart-dev-13-0 cuda-crt-13-0 cuda-cccl-13-0 cuda-nvrtc-dev-13-0 libcublas-dev-13-0
+        packages=(ninja-build)
+        if [[ "$CUDA_CACHED" != true ]]; then
+          # the toolkit's Arm64 Linux packages are NVIDIA's "sbsa" repository
+          repo=x86_64
+          if [[ "$(uname -m)" == aarch64 ]]; then repo=sbsa; fi
+          wget -q "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/$repo/cuda-keyring_1.1-1_all.deb"
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          packages+=(cuda-nvcc-13-0 cuda-cuobjdump-13-0 cuda-nvdisasm-13-0 cuda-cudart-dev-13-0
+                     cuda-crt-13-0 cuda-cccl-13-0 cuda-nvrtc-dev-13-0 libcublas-dev-13-0)
+        elif command -v ninja >/dev/null; then
+          exit 0
+        fi
+
+        # Unrelated runner feeds (e.g. Microsoft) can fail the entire update.
+        sources=$(mktemp -d)
+        for src in /etc/apt/sources.list.d/{ubuntu,cuda}*.{list,sources}; do
+          if [[ -f "$src" ]]; then ln -s "$src" "$sources/"; fi
+        done
+        apt=(sudo apt-get -o "Dir::Etc::SourceParts=$sources")
+        "${apt[@]}" update
+        "${apt[@]}" install -y --no-install-recommends "${packages[@]}"
 
     - name: Configure CUDA environment (Linux)
       if: runner.os == 'Linux'
       shell: bash
       run: |
-        if ! command -v ninja >/dev/null 2>&1; then
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ninja-build
-        fi
         echo /usr/local/cuda-13.0/lib64 | sudo tee /etc/ld.so.conf.d/cuda-13-0.conf >/dev/null
         sudo ldconfig
         echo /usr/local/cuda-13.0/bin >> "$GITHUB_PATH"

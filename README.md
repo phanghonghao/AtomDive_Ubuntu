@@ -1,3 +1,85 @@
+<p align="center">
+  <a href="https://thuasta.github.io/AtomDive/"><img src="docs/assets/app-icon.png" width="84" alt="AtomDive"></a>
+</p>
+<h1 align="center">AtomDive</h1>
+<p align="center"><strong>An open-source, self-hosted real-time desktop agent for macOS.</strong></p>
+<p align="center">
+  <a href="https://thuasta.github.io/AtomDive/">Website · EN / 中文</a> ·
+  <a href="#get-started">Get started</a> ·
+  <a href="https://thuasta.github.io/AtomDive/#compare">Replay benchmarks</a> ·
+  <a href="docs/realtime.md">Protocol</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+Say **“Open Mail and write an email to my professor…”** Live can open Mail and start a blank draft
+before you finish the sentence. It asks which professor you mean instead of guessing the recipient.
+Change Friday to Monday and it can revise the same draft. Sending still needs your approval.
+
+<p align="center">
+  <a href="https://thuasta.github.io/AtomDive/#live"><img src="docs/assets/live-mail-en.png" width="680" alt="Watch Live open a draft while the speaker is still asking for a meeting"></a>
+</p>
+
+[Watch at 1×](https://thuasta.github.io/AtomDive/#live) · [English and Chinese recordings with event traces](docs/realtime-desktop.md#live-recordings).
+The demo uses synthetic speech and an isolated test mailbox. No email was sent.
+
+## How Live works
+
+- **Microphone audio stays on the Mac.** Apple Speech must support on-device recognition for the selected language
+  (Mandarin or US English). Live never falls back to cloud transcription. Your server receives the
+  transcript, shared screen pixels and tool results, not the microphone audio. You can also type a goal.
+- **Capture continues during inference.** The Mac streams frames while Basalt works on the next
+  action. A changed target can interrupt decoding. The engine can reuse the unchanged part of the prompt
+  through its KV cache. [See the real-time loop and frame trace](https://thuasta.github.io/AtomDive/#evidence).
+- **You keep control.** Live has no blanket approval. The source build offers fewer prompts for routine
+  actions during one session (**本次少确认**). New speech revokes a pending `confirm` click, even during
+  its countdown. Press Esc twice within one second to pause sharing.
+  Muting only stops the microphone. [Permissions and takeover](docs/realtime-desktop.md#client).
+
+## Choose a Mac build
+
+| Apple silicon Mac | Client | Window material |
+| --- | --- | --- |
+| macOS 14 or 15 | [Build from source](docs/realtime-desktop.md#build-the-app) | System blur (SwiftUI material and AppKit visual effects) |
+| macOS 26 or later | [Build from source](docs/realtime-desktop.md#build-the-app) or use the [v0.8.0-rt.1 ZIP](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1) | Native Liquid Glass |
+
+**All source builds require the macOS 26+ SDK** to compile Liquid Glass, even when targeting 14 or 15.
+You can build on another Apple silicon Mac and move the `.app` to a Mac running **macOS 14+**.
+Live transcription does not require macOS 26. The published `v0.8.0-rt.1` ZIP still does.
+The app is ad hoc signed, not notarized. Verify downloaded archives against `SHA256SUMS` before opening.
+
+## Get started
+
+1. **Start the GPU server.** On Linux x64 with NVIDIA Blackwell and CUDA 13, use this fork's
+   [server archive](https://github.com/thuasta/AtomDive/releases/tag/v0.8.0-rt.1) or build from source.
+   Supply a vision model and [start Basalt with `--realtime`](docs/realtime.md#start-the-server).
+   The upstream Basalt download alone does not include this service.
+2. **Connect the Mac.** [Pair over a trusted LAN or VPN, or use a local port](docs/realtime.md#connect-the-mac).
+   Direct pairing needs current sources on both machines and does not require SSH. For `v0.8.0-rt.1`,
+   use a local port, for example via SSH forwarding. Keep the model API on `127.0.0.1`.
+3. **Try the red button.** In the Basalt Realtime menu bar app, choose **红色按钮演示**.
+   It uses the real server and synthetic targets without screen or input permissions.
+   Then select the waveform, review the display and microphone, and [start Live](docs/realtime-desktop.md#live).
+
+## Matched Qwen4 benchmarks
+
+The test window scores the last correct mouse-up, not a model's claim that it finished.
+Both experiments use Qwen4-35B-A3B NVFP4 on an RTX 5070 Ti at **300 W**.
+
+| Experiment | What it measures | Evidence |
+| --- | --- | --- |
+| AtomDive vs Freefall · 804 trials | Text goal to correct click on static screens, timed targets and shifting file lists. Includes a Freefall replan-on-change control. | [Replay](https://thuasta.github.io/AtomDive/#compare) · [Results and traces](docs/realtime-benchmark.md) |
+| DSH vs Codex · 360 trials | One serial planner using each tool's native window capture and input. Neither product's own planner is tested. | [Replay](https://thuasta.github.io/AtomDive/#native) · [Results and traces](docs/realtime-native.md) |
+
+The two experiments use different input paths. Compare within each row. Neither measures speech or human approval time.
+
+## Upstream Basalt
+
+AtomDive extends [Basalt](https://github.com/jesdga95/basalt) with Realtime sessions, a local bridge
+and a Swift/Metal client. For the desktop agent, follow [Get started](#get-started) above.
+
+<details>
+<summary>Basalt engine reference: platforms, standalone setup, models and documentation</summary>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/basalt-lockup-dark.png"><img src="assets/basalt-lockup-light.png" alt="Basalt" width="480"></picture></p>
 
 Basalt is a local inference engine for large language models: **Qwen3.8-Flash-Next**, **DeepSeek-V4.1-Flash**, **Qwen3.8-27B**, **Qwen4-35B-A3B**, **Qwen3.6-35B-A3B**, **Hy4-flash**, **Inkling 2 Mini**, **ERNIE-5.5-Flash**, **Gemma 4** and **GLM-5.3-Flash**. It runs
@@ -152,6 +234,8 @@ How a request names a video, and the limits: [video](docs/running.md#video).
 - **Build and develop:** [building](docs/building.md), [adding a model](docs/architecture/adding-a-model.md), [community runs](docs/community.md),
   [changelog](docs/changelog/index.md), [contributing](CONTRIBUTING.md).
 - **Coding agents:** In a Basalt checkout, ask your agent to read [AGENTS.md](AGENTS.md) and follow [CONTRIBUTING.md](CONTRIBUTING.md) before changing or benchmarking Basalt.
+
+</details>
 
 ## Credits
 
