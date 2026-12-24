@@ -86,6 +86,21 @@ class ClientTests(unittest.TestCase):
     def received(self, status):
         return any(event.get("status") == status for event in self.controls)
 
+    def test_waiting_explains_the_next_step_and_preserves_click_approval(self):
+        self.send("inference.started", frame_id=self.frames)
+        self.wait_for(lambda: "analyzing" in self.client.status.get_text())
+        self.send("agent.say", text="Enter the search term by hand.")
+        self.send("agent.waiting", frame_id=self.frames, needs_refresh=False, wait_ms=0)
+        self.wait_for(lambda: self.client.status.get_text() ==
+                      "Waiting for the screen to change.\nEnter the search term by hand.")
+        self.offer_click()
+        self.send("agent.waiting", frame_id=self.frames, needs_refresh=True, wait_ms=0)
+        self.send("inference.started", frame_id=self.frames)
+        old_frames = self.frames
+        self.wait_for(lambda: self.frames > old_frames)
+        self.assertIn("Review the marked target", self.client.status.get_text())
+        self.assertTrue(self.client.approve.get_sensitive())
+
     def test_user_approval_and_server_ack_gate_the_x11_click(self):
         self.offer_click()
         self.assertEqual(self.clicks, 0)

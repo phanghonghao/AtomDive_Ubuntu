@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import logging
 import os
 import sys
 from math import tau
@@ -23,8 +24,10 @@ from .x11 import Input
 
 INSTRUCTIONS = (
     "The shared desktop runs Ubuntu. This client executes single left clicks after user approval. "
-    "If another input is needed, ask the user in say and wait.\n\n"
+    "For typing, keyboard shortcuts, or other input, tell the user the specific step in say and return wait. "
+    "Local keyboard or pointer input outside the controls pauses sharing.\n\n"
 )
+LOG = logging.getLogger(__name__)
 
 
 class Client:
@@ -42,6 +45,7 @@ class Client:
         self.preview = None
         self.latest_frame = None
         self.actions = Actions()
+        self.decision_message = ""
         self.last_escape = -2.0
         self.make_window()
         self.monitor_signals = [self.display.connect(name, self.displays_changed)
@@ -166,6 +170,7 @@ class Client:
             self.connection.send_text(json.dumps({"type": kind, **fields}))
 
     def ack(self, action_id: str, status: str, feedback: str = "") -> None:
+        LOG.info("Click acknowledgement: %s", status)
         self.send("action.ack", action_id=action_id, status=status, feedback=feedback)
 
     def message(self, connection, message_type, data) -> None:
@@ -188,22 +193,46 @@ class Client:
             self.send("session.update", session={"mode": "agent", "instructions": self.instructions})
         elif kind == "session.updated" and self.ready:
             self.sharing = True
-            self.notice("Sharing selected display. Clicks require approval.")
+            LOG.info("Realtime session started")
+            self.notice("Sharing selected display. Waiting for Basalt to analyze it.")
         elif kind == "input_video_frame.accepted":
             self.actions.accepted(event["frame_id"])
         elif kind == "input_video_frame.rejected":
             raise ValueError("Basalt rejected a shared screen image")
+        elif kind == "inference.started" and self.sharing:
+            LOG.info("Basalt is analyzing frame %s", event.get("frame_id"))
+            self.decision_message = ""
+            if self.actions.proposal is None:
+                self.notice("Basalt is analyzing the shared screen…")
+        elif kind == "inference.done" and event.get("status") == "cancelled" and self.sharing:
+            LOG.info("Analysis cancelled for frame %s", event.get("frame_id"))
+            if self.actions.proposal is None:
+                self.notice("Analysis interrupted. Waiting for a fresh view.")
         elif kind == "action.created" and self.sharing:
             self.offer(event)
         elif kind == "action.acknowledged" and event.get("status") == "started":
             self.perform(event["action_id"])
         elif kind in ("action.cancelled", "action.ignored"):
             if self.actions.take(event["action_id"]) is not None:
+                LOG.info("Basalt withdrew the pending click")
                 self.update_proposal()
                 self.notice("The click was cancelled. Waiting for the next proposal.")
         elif kind == "agent.say" and isinstance(event.get("text"), str):
-            self.notice(event["text"])
+            self.decision_message = event["text"].strip()
+            if self.decision_message and self.actions.proposal is None:
+                self.notice(self.decision_message)
+        elif kind == "agent.waiting" and self.sharing:
+            LOG.info("Basalt is waiting (refresh=%s, wait_ms=%s)", event.get("needs_refresh"), event.get("wait_ms"))
+            if self.actions.proposal is None:
+                if event.get("needs_refresh"):
+                    status = "Waiting for a fresh screen image."
+                elif event.get("wait_ms"):
+                    status = "Basalt is waiting before trying again."
+                else:
+                    status = "Waiting for the screen to change."
+                self.notice(f"{status}\n{self.decision_message}" if self.decision_message else status)
         elif kind == "agent.done":
+            LOG.info("Basalt marked the task complete")
             self.stop(str(event.get("text") or "Task complete."))
         elif kind in ("error", "session.stopped"):
             self.stop(str(event.get("message") or "Basalt ended the session."))
@@ -217,6 +246,7 @@ class Client:
         try:
             proposal = self.actions.propose(event, monotonic())
         except ValueError as error:
+            LOG.info("Click proposal rejected: %s", error)
             self.ack(ident, "cancelled", str(error))
             self.notice(str(error))
             return
@@ -225,6 +255,7 @@ class Client:
             return
         self.update_proposal()
         x, y = proposal.target
+        LOG.info("Click proposal ready for approval")
         self.notice(f"Left click at ({x}, {y}). Review the marked target.")
 
     def update_proposal(self) -> None:
@@ -354,6 +385,8 @@ class Client:
             self.stop(f"Basalt connection error: {error.message}")
 
     def stop(self, message: str) -> None:
+        if self.monitor is not None:
+            LOG.info("Sharing stopped")
         self.sharing = False
         self.monitor = None
         self.bounds = None
@@ -368,6 +401,7 @@ class Client:
             connection.close(Soup.WebsocketCloseCode.NORMAL, None)
         self.preview = None
         self.latest_frame = None
+        self.decision_message = ""
         self.last_escape = -2.0
         self.update_proposal()
         self.window.set_accept_focus(True)
@@ -394,7 +428,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8080, help="Basalt's loopback port")
     parser.add_argument("--model", default="Qwen4-35B-A3B", help="Basalt model alias")
+    parser.add_argument("--verbose", action="store_true", help="Log session states to the terminal")
     args = parser.parse_args()
+    if args.verbose:
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     if not 1 <= args.port <= 65535 or not args.model.strip():
         parser.error("supply a port in 1..65535 and a nonblank model alias")
     if os.environ.get("XDG_SESSION_TYPE") == "wayland" or not Gtk.init_check([])[0]:
