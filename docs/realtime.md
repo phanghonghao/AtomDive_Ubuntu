@@ -66,6 +66,10 @@ ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@gpu-host
 Use the same alias and, for local mode, the forwarded port in the menu bar settings. The connection check
 opens a real session; an HTTP response from `/v1/models` alone is insufficient.
 
+## Connect Ubuntu X11
+
+Use the [Ubuntu client preview](realtime-ubuntu.md) for a local text task with selected-display sharing and click approval.
+
 ## Try it without controlling a desktop
 
 The app's red-button demo exercises the connection without screen or input permissions.
