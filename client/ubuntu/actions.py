@@ -64,7 +64,7 @@ class Actions:
             raise ValueError("Previous proposal is still pending")
         action = event.get("action")
         if not isinstance(action, dict) or action.get("type") != "click":
-            raise ValueError("This client supports single left clicks")
+            raise ValueError("This client can only left-click. Perform other input manually, then start sharing again.")
         number = event.get("frame_id")
         frame = self.frames.get(number) if type(number) is int else None
         if frame is None:

@@ -51,6 +51,10 @@ The preview supports text goals and left clicks on X11. Wayland, microphone dict
 and keyboard or drag actions are follow-up work. Keep the Basalt listener on loopback. Screen pixels and the text goal
 are shared with that local service. The client keeps previews in memory for the active session.
 
+Add `--verbose` to the client command to see analysis, waiting, and click approval events in the terminal. These
+diagnostics omit task text and screen contents. If the model asks you to type, perform that step yourself, then
+start sharing again for the next click.
+
 ## Check the client
 
 ```sh
