@@ -6,6 +6,7 @@
 <p align="center">
   <a href="https://thuasta.github.io/AtomDive/">Website · EN / 中文</a> ·
   <a href="#get-started">Get started</a> ·
+  <a href="docs/realtime-ubuntu.md">Ubuntu X11 preview</a> ·
   <a href="https://thuasta.github.io/AtomDive/#compare">Replay benchmarks</a> ·
   <a href="docs/realtime.md">Protocol</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
