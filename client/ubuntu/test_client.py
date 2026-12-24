@@ -5,9 +5,14 @@ import os
 import time
 import unittest
 from ctypes import c_int, c_uint, c_ulong, c_void_p
+from io import BytesIO
+from unittest.mock import Mock
 
 if os.environ.get("ATOMDIVE_TEST_X11") == "1":
+    from PIL import Image
+
     from .__main__ import Client, Gdk, GLib, Gtk, Input, Soup
+    from .actions import Rectangle
     from .x11 import bind
 
 
@@ -62,11 +67,13 @@ class ClientTests(unittest.TestCase):
 
     def connected(self, _server, _message, _path, connection, _data):
         self.connection = connection
+        self.frames = 0
         connection.connect("message", self.receive)
         self.send("session.created", session={"id": "stub", "model": "stub", "mode": "agent"})
 
     def receive(self, _connection, kind, data):
         if kind == Soup.WebsocketDataType.BINARY:
+            self.packet = data.get_data()
             self.frames += 1
             self.send("input_video_frame.accepted", frame_id=self.frames)
             return
@@ -78,9 +85,9 @@ class ClientTests(unittest.TestCase):
     def target_clicked(self, _button):
         self.clicks += 1
 
-    def offer_click(self):
+    def offer_click(self, x=750, y=600):
         self.send("action.created", action_id="test-click", frame_id=self.frames, revision=1,
-                  action={"type": "click", "x": 750, "y": 600})
+                  action={"type": "click", "x": x, "y": y})
         self.wait_for(lambda: self.client.approve.get_sensitive())
 
     def received(self, status):
@@ -100,6 +107,47 @@ class ClientTests(unittest.TestCase):
         self.wait_for(lambda: self.frames > old_frames)
         self.assertIn("Review the marked target", self.client.status.get_text())
         self.assertTrue(self.client.approve.get_sensitive())
+
+    def test_offset_primary_is_selected_and_removed_display_cancels_approval(self):
+        self.client.stop("Changing display layout")
+        secondary, primary = Mock(), Mock()
+        for monitor, name, bounds in (
+            (secondary, "Secondary", Rectangle(0, 0, 600, 768)),
+            (primary, "Primary output", Rectangle(600, 0, 424, 768)),
+        ):
+            monitor.get_geometry.return_value = bounds
+            monitor.get_model.return_value = name
+            monitor.get_scale_factor.return_value = 1
+            monitor.get_width_mm.return_value = 200
+            monitor.get_height_mm.return_value = 300
+        display = self.client.display = Mock()
+        display.get_n_monitors.return_value = 2
+        display.get_monitor.side_effect = (secondary, primary).__getitem__
+        display.get_primary_monitor.return_value = primary
+        self.client.update_displays()
+        self.assertEqual(self.client.display_count.get_text(), "Displays: 2")
+        self.assertEqual(self.client.monitors.get_active(), 1)
+        self.assertIn("(secondary)", self.client.monitors.get_model()[0][0])
+        self.assertEqual(self.client.monitors.get_active_text(),
+                         "Display 2 (primary) · Primary output · 424 × 768 · 14.2 in")
+
+        self.client.share.clicked()
+        self.wait_for(lambda: self.client.sharing and self.client.actions.last_frame_id >= 2)
+        with Image.open(BytesIO(self.packet)) as image:
+            self.assertEqual(image.size, (424, 768))
+        self.offer_click(x=350, y=600)
+        self.assertEqual(self.client.actions.proposal.target, (748, 460))
+        self.client.approve.clicked()
+        self.wait_for(lambda: self.received("started"))
+
+        display.get_n_monitors.return_value = 1
+        display.get_primary_monitor.return_value = secondary
+        self.send("action.acknowledged", action_id="test-click", status="started")
+        self.wait_for(lambda: not self.client.sharing and self.received("cancelled"))
+        self.assertEqual(self.clicks, 0)
+        self.assertIsNone(self.client.actions.proposal)
+        self.assertEqual(self.client.display_count.get_text(), "Displays: 1")
+        self.assertIn("(primary) · Secondary", self.client.monitors.get_active_text())
 
     def test_user_approval_and_server_ack_gate_the_x11_click(self):
         self.offer_click()
