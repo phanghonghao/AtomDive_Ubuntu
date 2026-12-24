@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from PIL import Image, ImageChops, ImageDraw
 
 FRAME_LIMIT = 4 << 20
+DESKTOP_IMAGE_EDGE = 1024
+AGENT_IMAGE_EDGE = 1536
 TARGETED = ("click", "click_ex", "move", "drag", "scroll", "confirm")
 
 
@@ -15,7 +17,7 @@ def validate_layout(data: dict) -> dict:
     if not isinstance(data, dict) or type(data.get("generation")) is not int:
         raise ValueError("Missing display fence")
     width, height = data["image_size"]
-    if not all(type(n) is int and 16 <= n <= 1024 for n in (width, height)):
+    if not all(type(n) is int and 16 <= n <= DESKTOP_IMAGE_EDGE for n in (width, height)):
         raise ValueError("Invalid picture dimensions")
     ids = set()
     for display in data["displays"]:
@@ -296,7 +298,8 @@ def observe(number: int, timestamp: int, data: bytes, layout: dict | None = None
             raise ValueError("Invalid frame geometry")
         if min(size) < 16 or max(size) > 8192 or image.width * image.height > 12_000_000:
             raise ValueError("unsupported frame dimensions")
-        image.thumbnail((1024, 1024))
+        edge = DESKTOP_IMAGE_EDGE if layout else AGENT_IMAGE_EDGE
+        image.thumbnail((edge, edge), Image.Resampling.LANCZOS)
         rgb = image.convert("RGB")
         sample = rgb.resize((96, 64), Image.Resampling.BOX)
         # Strip metadata, animation and ancillary chunks before the native decoder sees a frame.

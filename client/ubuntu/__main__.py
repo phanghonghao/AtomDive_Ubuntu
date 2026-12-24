@@ -9,6 +9,9 @@ from math import tau
 from time import monotonic
 from urllib.parse import urlencode
 
+# GDK initializes GTK on import. Keep its capture coordinates in XTEST pixels.
+os.environ.setdefault("GDK_SCALE", "1")
+
 import gi
 
 gi.require_version("Gdk", "3.0")
@@ -18,7 +21,7 @@ gi.require_version("Soup", "3.0")
 from gi.repository import Gdk, GdkPixbuf, GdkX11, Gio, GLib, Gtk, Pango, Soup
 
 from .actions import Actions
-from .desktop import capture, control_bounds, encode, rectangle
+from .desktop import capture, control_bounds, displays, encode
 from .x11 import Input
 
 
@@ -40,16 +43,16 @@ class Client:
         self.connection = None
         self.connecting = None
         self.sharing = False
+        self.layout = ()
         self.monitor = None
-        self.bounds = None
         self.preview = None
         self.latest_frame = None
         self.actions = Actions()
         self.decision_message = ""
         self.last_escape = -2.0
         self.make_window()
-        self.monitor_signals = [self.display.connect(name, self.displays_changed)
-                                for name in ("monitor-added", "monitor-removed")]
+        self.screen = self.display.get_default_screen()
+        self.monitor_signal = self.screen.connect("monitors-changed", self.update_displays)
         self.update_displays()
         self.timer = GLib.timeout_add(250, self.tick)
         self.input_watch = GLib.io_add_watch(self.input.fd, GLib.PRIORITY_DEFAULT, GLib.IO_IN, self.on_input)
@@ -63,6 +66,8 @@ class Client:
         form = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, border_width=12)
         self.window.add(form)
 
+        self.display_count = Gtk.Label(label="Displays: 0", xalign=0)
+        form.pack_start(self.display_count, False, False, 0)
         self.monitors = Gtk.ComboBoxText()
         self.monitors.get_accessible().set_name("Display to share")
         form.pack_start(self.monitors, False, False, 0)
@@ -80,6 +85,8 @@ class Client:
         self.status.set_ellipsize(Pango.EllipsizeMode.END)
         self.status.set_line_wrap(True)
         self.status.set_lines(2)
+        # Keep the capture mask stable as the status text changes.
+        self.status.set_width_chars(58)
         self.status.set_max_width_chars(58)
         self.status.set_size_request(-1, 34)
         form.pack_start(self.status, False, False, 0)
@@ -98,18 +105,21 @@ class Client:
     def notice(self, text: str) -> None:
         self.status.set_text(text)
 
-    def update_displays(self) -> None:
-        self.monitors.remove_all()
-        for index in range(self.display.get_n_monitors()):
-            monitor = self.display.get_monitor(index)
-            rect = monitor.get_geometry()
-            self.monitors.append_text(f"Display {index + 1} · {rect.width} × {rect.height}")
-        self.monitors.set_active(0)
-
-    def displays_changed(self, *_args) -> None:
+    def update_displays(self, *_args) -> None:
+        layout = displays(self.display)
+        if layout == self.layout:
+            return
         if self.monitor is not None:
-            self.stop("Display layout changed. Select a display to resume.")
-        self.update_displays()
+            reason = "Display layout changed. Select a display to resume."
+            self.cancel_proposal(reason)
+            self.stop(reason)
+        self.layout = layout
+        self.display_count.set_text(f"Displays: {len(layout)}")
+        self.monitors.remove_all()
+        for index, monitor in enumerate(layout):
+            self.monitors.append_text(monitor.label(index))
+        if layout:
+            self.monitors.set_active(next((i for i, monitor in enumerate(layout) if monitor.primary), 0))
 
     def toggle(self, *_args) -> None:
         if self.monitor is None:
@@ -120,6 +130,7 @@ class Client:
     def start(self, *_args) -> None:
         if self.monitor is not None:
             return
+        self.update_displays()
         goal = self.goal.get_text().strip()
         if not goal:
             self.notice("Enter a task before sharing.")
@@ -128,12 +139,11 @@ class Client:
         if index < 0:
             self.notice("Select a display to share.")
             return
-        monitor = self.display.get_monitor(index)
-        if monitor.get_scale_factor() != 1:
+        monitor = self.layout[index]
+        if monitor.scale != 1:
             self.notice("This client needs a 1× GDK scale. Restart with GDK_SCALE=1.")
             return
         self.monitor = monitor
-        self.bounds = rectangle(monitor.get_geometry())
         self.instructions = INSTRUCTIONS + goal
         self.connecting = Gio.Cancellable()
         self.deadline = monotonic() + 20
@@ -284,11 +294,10 @@ class Client:
             context.stroke()
 
     def snapshot(self):
-        if self.monitor is None or self.bounds != rectangle(self.monitor.get_geometry()):
-            raise RuntimeError("Display geometry changed")
-        return capture(self.bounds, control_bounds(self.window, margin=32))
+        return capture(self.monitor.bounds, control_bounds(self.window, margin=32))
 
     def tick(self) -> bool:
+        self.update_displays()
         if self.monitor is None:
             return GLib.SOURCE_CONTINUE
         if not self.sharing:
@@ -336,6 +345,7 @@ class Client:
             self.notice(reason)
 
     def perform(self, action_id: str) -> None:
+        self.update_displays()
         proposal = self.actions.proposal
         if not self.sharing or proposal is None or not proposal.approved or proposal.action_id != action_id:
             return
@@ -389,7 +399,6 @@ class Client:
             LOG.info("Sharing stopped")
         self.sharing = False
         self.monitor = None
-        self.bounds = None
         self.actions = Actions()
         if self.connecting is not None:
             self.connecting.cancel()
@@ -418,8 +427,7 @@ class Client:
         self.stop("Screen sharing stopped.")
         GLib.source_remove(self.timer)
         GLib.source_remove(self.input_watch)
-        for signal in self.monitor_signals:
-            self.display.disconnect(signal)
+        self.screen.disconnect(self.monitor_signal)
         if Gtk.main_level():
             Gtk.main_quit()
 

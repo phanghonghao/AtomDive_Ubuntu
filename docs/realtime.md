@@ -234,8 +234,9 @@ requests; scheduling overlap does not imply simultaneous GPU kernels.
 The observer compares 96 by 64 RGB samples. It skips near duplicates and, for plain
 sessions, can encode just a padded changed region of at most 35% of the screen. Distant
 changes, resizes and periodic refreshes use the full frame. Desktop sessions always
-encode the full composite (no changed-region crops). The long side is capped at 1024
-pixels. This saves visual tokens **before** encoding, not by pruning tokens inside the
+encode the full composite with a 1024-pixel long edge. Plain sessions, including the
+Ubuntu client, accept frames with up to 1536 pixels on the long edge after resizing.
+This saves visual tokens **before** encoding, not by pruning tokens inside the
 vision transformer. After three consecutive patches, or a patch `wait` without a pending
 action, the next selected view is full. Pixel checks are heuristic, not a guarantee of
 target identity.

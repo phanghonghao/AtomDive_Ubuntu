@@ -41,11 +41,16 @@ Run with Ubuntu's system Python to use those GTK and libsoup packages:
 /usr/bin/python3 -m client.ubuntu --port 8081 --model qwen4
 ```
 
-Choose the display, enter a task such as **Click the red button**, and select **Start sharing**. The client masks its
-own controls in the transmitted preview. **Approve click** permits the marked click on the current screen. **Reject**
-cancels the proposal. A screen or display-layout change cancels a pending click, and every new proposal needs its own
-approval. Use **Pause sharing** or press Esc twice within one second to take over. Pointer button and keyboard activity
-outside the approval flow also pauses the session. Start sharing again to open a fresh session.
+The selector lists active displays, their pixel sizes and diagonals when reported by X11. It defaults to the
+system primary display, or the first display if X11 reports no primary. Choose another display in the selector
+before sharing. The client captures the selected display in X11 pixels and keeps its aspect ratio, reducing the
+long edge to 1536 pixels when needed. Basalt accepts that resolution for plain Realtime frames.
+
+Enter a task such as **Click the red button**, then select **Start sharing**. The client masks its own controls in
+the transmitted preview. **Approve click** permits the marked click on the selected display. **Reject** cancels the
+proposal. Image changes cancel a pending click. Display layout changes cancel the click and stop sharing so you can
+confirm which display to share. Use **Pause sharing** or press Esc twice within one second to take over. Pointer
+button and keyboard activity outside the approval flow also pauses the session. Start sharing again to open a fresh session.
 
 The preview supports text goals and left clicks on X11. Wayland, microphone dictation, accessibility inspection,
 and keyboard or drag actions are follow-up work. Keep the Basalt listener on loopback. Screen pixels and the text goal
